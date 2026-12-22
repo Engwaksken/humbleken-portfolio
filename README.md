@@ -21,7 +21,12 @@ restart the terminal before running Composer or Artisan commands.
 
 Create the first CMS administrator with `php artisan app:create-admin-user`.
 The command prompts for a unique email and password and does not print the password.
-After that, add customers or more administrators in the admin panel under **Configuration → Users**.
+After that, add users in the admin panel under **Configuration → Users** and give each a role:
+
+- **Administrator:** everything, including settings, pages, backups and users.
+- **Editor:** articles, projects and services.
+- **Support:** enquiries, appointment requests and support tickets, with their alerts.
+- **Customer:** no admin panel access.
 
 Visit `http://127.0.0.1:8000` for the web application and
 `http://127.0.0.1:8000/api/v1/health` for the versioned API health check.

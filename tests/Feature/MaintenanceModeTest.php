@@ -65,7 +65,7 @@ class MaintenanceModeTest extends TestCase
     {
         $this->enable();
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(User::factory()->create(['role' => 'administrator']))
             ->get('/')
             ->assertOk()
             ->assertSee('Maintenance mode is on.');
@@ -82,7 +82,7 @@ class MaintenanceModeTest extends TestCase
 
     public function test_admin_can_switch_maintenance_on_and_off_in_settings(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm(['maintenance_enabled' => true, 'maintenance_message' => 'Back at noon.'])
@@ -92,7 +92,7 @@ class MaintenanceModeTest extends TestCase
         auth()->logout();
         $this->get('/')->assertStatus(503)->assertSee('Back at noon.');
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         Livewire::test(SettingsPage::class)
             ->fillForm(['maintenance_enabled' => false])
             ->call('save');

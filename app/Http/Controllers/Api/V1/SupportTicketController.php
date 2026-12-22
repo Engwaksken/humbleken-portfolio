@@ -45,7 +45,7 @@ class SupportTicketController extends Controller
             return $ticket;
         });
 
-        Notification::send(User::query()->where('is_admin', true)->get(), new TicketActivity($ticket, isNew: true));
+        Notification::send(User::query()->managingRequests()->get(), new TicketActivity($ticket, isNew: true));
 
         return $this->detail($ticket)->response()->setStatusCode(201);
     }
@@ -68,7 +68,7 @@ class SupportTicketController extends Controller
 
         $ticket->addReply($request->user(), $validated['body'], attachments: TicketAttachments::store($request));
 
-        Notification::send(User::query()->where('is_admin', true)->get(), new TicketActivity($ticket, isNew: false));
+        Notification::send(User::query()->managingRequests()->get(), new TicketActivity($ticket, isNew: false));
 
         return $this->detail($ticket)->response()->setStatusCode(201);
     }

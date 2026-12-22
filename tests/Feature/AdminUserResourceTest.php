@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\UserRole;
 use App\Filament\Resources\UserResource\Pages\ManageUsers;
 use App\Models\Enquiry;
 use App\Models\SupportTicket;
@@ -18,7 +19,7 @@ class AdminUserResourceTest extends TestCase
 
     private function signInAdmin(): User
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $this->actingAs($admin);
 
         return $admin;
@@ -45,7 +46,7 @@ class AdminUserResourceTest extends TestCase
             ->assertHasNoActionErrors();
 
         $user = User::query()->where('email', 'new.customer@example.com')->firstOrFail();
-        $this->assertFalse($user->is_admin);
+        $this->assertFalse($user->isAdministrator());
         $this->assertTrue($user->hasVerifiedEmail());
         $this->assertTrue(Hash::check('a-long-password', $user->password));
     }
@@ -59,12 +60,12 @@ class AdminUserResourceTest extends TestCase
                 'name' => 'Second Admin',
                 'email' => 'second@example.com',
                 'password' => 'a-long-password',
-                'is_admin' => true,
+                'role' => 'administrator',
             ])
             ->assertHasNoActionErrors();
 
         $user = User::query()->where('email', 'second@example.com')->firstOrFail();
-        $this->assertTrue($user->is_admin);
+        $this->assertTrue($user->isAdministrator());
         $this->assertTrue($user->hasEmailAuthentication());
     }
 
@@ -84,6 +85,21 @@ class AdminUserResourceTest extends TestCase
         $this->assertDatabaseCount('users', 2);
     }
 
+    public function test_limited_roles_are_saved_and_unknown_roles_are_rejected(): void
+    {
+        $this->signInAdmin();
+        $data = ['name' => 'Eddie', 'email' => 'eddie@example.com', 'password' => 'a-long-password'];
+
+        Livewire::test(ManageUsers::class)
+            ->callAction('create', data: [...$data, 'role' => 'owner'])
+            ->assertHasActionErrors(['role']);
+
+        Livewire::test(ManageUsers::class)
+            ->callAction('create', data: [...$data, 'role' => 'editor'])
+            ->assertHasNoActionErrors();
+        $this->assertSame(UserRole::Editor, User::query()->where('email', 'eddie@example.com')->firstOrFail()->role);
+    }
+
     public function test_admin_can_grant_and_remove_administrator_access(): void
     {
         $this->signInAdmin();
@@ -92,18 +108,18 @@ class AdminUserResourceTest extends TestCase
         $password = $user->password;
 
         Livewire::test(ManageUsers::class)
-            ->callAction(TestAction::make('edit')->table($user), data: ['name' => 'Renamed', 'is_admin' => true])
+            ->callAction(TestAction::make('edit')->table($user), data: ['name' => 'Renamed', 'role' => 'administrator'])
             ->assertHasNoActionErrors();
         $user->refresh();
         $this->assertSame('Renamed', $user->name);
-        $this->assertTrue($user->is_admin);
+        $this->assertTrue($user->isAdministrator());
         $this->assertSame($password, $user->password);
         $this->assertSame(0, $user->tokens()->count());
 
         Livewire::test(ManageUsers::class)
-            ->callAction(TestAction::make('edit')->table($user), data: ['is_admin' => false])
+            ->callAction(TestAction::make('edit')->table($user), data: ['role' => 'customer'])
             ->assertHasNoActionErrors();
-        $this->assertFalse($user->fresh()->is_admin);
+        $this->assertFalse($user->fresh()->isAdministrator());
     }
 
     public function test_admin_cannot_remove_their_own_access(): void
@@ -111,10 +127,10 @@ class AdminUserResourceTest extends TestCase
         $admin = $this->signInAdmin();
 
         Livewire::test(ManageUsers::class)
-            ->callAction(TestAction::make('edit')->table($admin), data: ['name' => 'Still Admin', 'is_admin' => false]);
+            ->callAction(TestAction::make('edit')->table($admin), data: ['name' => 'Still Admin', 'role' => 'customer']);
 
         $this->assertSame('Still Admin', $admin->fresh()->name);
-        $this->assertTrue($admin->fresh()->is_admin);
+        $this->assertTrue($admin->fresh()->isAdministrator());
     }
 
     public function test_admin_can_delete_a_customer_and_their_data(): void
@@ -139,7 +155,7 @@ class AdminUserResourceTest extends TestCase
     public function test_administrators_cannot_be_deleted(): void
     {
         $admin = $this->signInAdmin();
-        $other = User::factory()->create(['is_admin' => true]);
+        $other = User::factory()->create(['role' => 'administrator']);
 
         Livewire::test(ManageUsers::class)
             ->assertActionHidden(TestAction::make('delete')->table($admin))

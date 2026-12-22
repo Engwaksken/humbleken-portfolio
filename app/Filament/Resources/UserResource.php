@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\UserRole;
 use App\Filament\Resources\UserResource\Pages;
 use App\Filament\Support\IconActions;
 use App\Models\User;
@@ -9,14 +10,13 @@ use App\Support\AccountDeletion;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -33,6 +33,11 @@ class UserResource extends Resource
     protected static ?int $navigationSort = 92;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdministrator();
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -58,10 +63,13 @@ class UserResource extends Resource
                 ->autocomplete('new-password')
                 ->helperText('At least 12 characters. Share it privately. They can change it after signing in.')
                 ->visibleOn('create'),
-            Toggle::make('is_admin')
-                ->label('Administrator')
-                ->helperText('Administrators can change everything in this panel, including settings and other users. Leave off for a customer account.')
-                // Nobody can lock themselves out by removing their own access.
+            Select::make('role')
+                ->options(UserRole::class)
+                ->default(UserRole::Customer)
+                ->required()
+                ->selectablePlaceholder(false)
+                ->helperText('Administrator: everything, including settings and users. Editor: articles, projects and services. Support: enquiries, appointments and tickets. Customer: no access to this panel.')
+                // Nobody can lock themselves out by changing their own role.
                 ->disabled(fn (?User $record): bool => $record !== null && $record->is(auth()->user())),
         ]);
     }
@@ -72,19 +80,19 @@ class UserResource extends Resource
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('email')->searchable()->sortable(),
-                IconColumn::make('is_admin')->label('Administrator')->boolean()->sortable(),
+                TextColumn::make('role')->badge()->sortable(),
                 TextColumn::make('created_at')->label('Added')->date()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                TernaryFilter::make('is_admin')->label('Administrator'),
+                SelectFilter::make('role')->options(UserRole::class),
             ])
             ->actions(IconActions::make([
                 EditAction::make()
                     ->using(fn (User $record, array $data): User => static::save($record, $data)),
-                // Administrators must have their access removed first, so none is deleted by accident.
+                // Staff must be changed to a customer first, so none is deleted by accident.
                 DeleteAction::make()
-                    ->hidden(fn (User $record): bool => $record->is_admin)
+                    ->hidden(fn (User $record): bool => $record->isStaff())
                     ->modalHeading(fn (User $record): string => "Delete {$record->name}?")
                     ->modalDescription('This permanently deletes the account with its support tickets, bookings and enquiries. It cannot be undone.')
                     ->using(function (User $record): bool {
@@ -96,22 +104,23 @@ class UserResource extends Resource
     }
 
     /**
-     * Administrator access is not mass-assignable, so it is set explicitly here.
+     * The role is not mass-assignable, so it is set explicitly here.
      *
      * @param  array<string, mixed>  $data
      */
     public static function save(User $user, array $data): User
     {
         $isNew = ! $user->exists;
+        $wasStaff = $user->isStaff();
         $user->fill($data);
-        $user->is_admin = (bool) ($data['is_admin'] ?? $user->is_admin);
+        $user->role = $data['role'] ?? $user->role;
 
         if ($isNew) {
             // An administrator vouches for the address, as with app:create-admin-user.
             $user->email_verified_at = now();
         }
 
-        $promoted = $user->is_admin && $user->isDirty('is_admin');
+        $promoted = $user->isStaff() && ! $wasStaff;
         if ($promoted) {
             // Lets them get a sign-in code by email if the authenticator app is unavailable.
             $user->has_email_authentication = true;
@@ -120,7 +129,7 @@ class UserResource extends Resource
         $user->save();
 
         if ($promoted) {
-            // Mobile app tokens need only a password; administrators must use two-factor sign-in.
+            // Mobile app tokens need only a password; staff must use two-factor sign-in.
             $user->tokens()->delete();
         }
 

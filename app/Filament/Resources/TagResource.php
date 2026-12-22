@@ -26,6 +26,11 @@ class TagResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canManageContent();
+    }
+
     /**
      * Shared with the inline "create tag" option on the article form.
      *

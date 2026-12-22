@@ -16,7 +16,7 @@ class EnquiryController extends Controller
     {
         $enquiry = Enquiry::create($request->safe()->except('website'));
 
-        Notification::send(User::query()->where('is_admin', true)->get(), new EnquiryReceived($enquiry));
+        Notification::send(User::query()->managingRequests()->get(), new EnquiryReceived($enquiry));
         ClientAutoReply::sendFor($enquiry);
 
         return redirect()

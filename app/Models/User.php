@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
@@ -9,6 +10,8 @@ use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -22,7 +25,14 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => UserRole::Customer->value,
+    ];
+
+    /**
+     * The attributes that are mass assignable. The role is deliberately left out.
      *
      * @var list<string>
      */
@@ -38,7 +48,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      * @var list<string>
      */
     protected $hidden = [
-        'is_admin',
+        'role',
         'password',
         'remember_token',
         'app_authentication_secret',
@@ -47,7 +57,40 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return (bool) $this->is_admin;
+        return $this->isStaff();
+    }
+
+    public function isAdministrator(): bool
+    {
+        return $this->role === UserRole::Administrator;
+    }
+
+    /** Anyone who can open the admin panel. */
+    public function isStaff(): bool
+    {
+        return $this->role->isStaff();
+    }
+
+    public function canManageContent(): bool
+    {
+        return $this->role->canManageContent();
+    }
+
+    public function canManageRequests(): bool
+    {
+        return $this->role->canManageRequests();
+    }
+
+    /**
+     * Staff who handle, and are alerted about, enquiries, appointment requests and tickets.
+     */
+    #[Scope]
+    protected function managingRequests(Builder $query): void
+    {
+        $query->whereIn('role', array_filter(
+            UserRole::cases(),
+            fn (UserRole $role): bool => $role->canManageRequests(),
+        ));
     }
 
     public function supportTickets(): HasMany
@@ -118,7 +161,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     {
         return [
             'email_verified_at' => 'datetime',
-            'is_admin' => 'boolean',
+            'role' => UserRole::class,
             'password' => 'hashed',
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',

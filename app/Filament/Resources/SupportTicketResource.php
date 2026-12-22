@@ -33,6 +33,11 @@ class SupportTicketResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'subject';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canManageRequests();
+    }
+
     public static function canCreate(): bool
     {
         // Tickets are opened by customers from their account.

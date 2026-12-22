@@ -43,6 +43,11 @@ class ArticleResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canManageContent();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema

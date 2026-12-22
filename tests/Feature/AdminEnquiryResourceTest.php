@@ -18,7 +18,7 @@ class AdminEnquiryResourceTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['is_admin' => true]);
+        return User::factory()->create(['role' => 'administrator']);
     }
 
     public function test_admin_can_list_enquiries(): void
@@ -83,7 +83,7 @@ class AdminEnquiryResourceTest extends TestCase
 
     public function test_non_admin_cannot_view_enquiries(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
+        $user = User::factory()->create(['role' => 'customer']);
 
         $this->actingAs($user)->get('/admin/enquiries')->assertForbidden();
     }

@@ -126,7 +126,7 @@ class SiteAppearanceTest extends TestCase
 
     public function test_admin_can_upload_a_sticky_logo(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm(['sticky_logo' => $this->pngUpload('sticky.png')])
@@ -157,7 +157,7 @@ class SiteAppearanceTest extends TestCase
 
     public function test_admin_can_save_appearance_and_upload_branding(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm([
@@ -188,7 +188,7 @@ class SiteAppearanceTest extends TestCase
         Storage::disk('public')->put('branding/old-favicon.ico', 'old favicon');
         Settings::set('logo', 'branding/old-logo.png');
         Settings::set('favicon', 'branding/old-favicon.ico');
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         $livewire = Livewire::test(SettingsPage::class)
             ->fillForm([
@@ -212,7 +212,7 @@ class SiteAppearanceTest extends TestCase
     {
         Settings::set('logo', 'branding/missing-logo.png');
         Settings::set('favicon', 'branding/missing-favicon.ico');
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm([
@@ -231,7 +231,7 @@ class SiteAppearanceTest extends TestCase
 
     public function test_unreadable_colour_is_rejected_in_settings(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm(['theme_color' => '#ffd400'])
@@ -243,7 +243,7 @@ class SiteAppearanceTest extends TestCase
 
     public function test_svg_logos_are_rejected(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm(['logo' => UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')])
@@ -255,7 +255,7 @@ class SiteAppearanceTest extends TestCase
     {
         Storage::disk('public')->put('branding/old.png', 'png');
         Settings::set('logo', 'branding/old.png');
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm(['logo' => null])
@@ -269,7 +269,7 @@ class SiteAppearanceTest extends TestCase
     {
         Settings::set('brand_name', 'Acme IT');
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(User::factory()->create(['role' => 'administrator']))
             ->get('/admin')
             ->assertOk()
             ->assertSee('Acme IT');

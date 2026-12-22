@@ -20,7 +20,7 @@ class AdminSupportTicketResourceTest extends TestCase
 
     private function admin(): User
     {
-        return User::factory()->create(['is_admin' => true]);
+        return User::factory()->create(['role' => 'administrator']);
     }
 
     public function test_admin_can_list_tickets(): void

@@ -13,7 +13,7 @@ Planning baseline, not a security certification. Current scaffolding includes an
 ## Implemented controls (as of 2026-10-29)
 Covered by automated tests; not a substitute for an independent review or penetration test.
 
-- **Admin access:** panel limited to `is_admin` users, which only the console command or another administrator (Configuration, Users) can create; administrators cannot remove their own access; authenticator-app two-factor required, with encrypted secrets and recovery codes.
+- **Admin access:** panel limited to staff roles, assigned only by an administrator (Configuration, Users) or, for the first administrator, the console command. Editors manage articles, projects and services; support staff manage enquiries, appointments and tickets; only administrators reach settings, pages, backups and users. Each resource and page checks the role on every request. Nobody can change their own role; authenticator-app two-factor required, with encrypted secrets and recovery codes.
 - **Customer isolation:** ticket pages look records up through the signed-in owner (others get 404); internal staff notes never reach customers; owner and status are never mass-assignable from requests.
 - **Accounts:** email verification required; login 5/min per email+IP; registration 10/hour per IP; password reset gives the same answer for unknown emails.
 - **Public forms:** validation, CSRF, per-IP rate limits, enquiry honeypot.
@@ -22,7 +22,7 @@ Covered by automated tests; not a substitute for an independent review or penetr
 - **Email:** notifications carry links, not enquiry or ticket content.
 - **Supply chain:** CI runs `composer audit`, `npm audit` (high and above), style checks and the test suite.
 
-**Not yet done:** a Content-Security-Policy (the admin panel's inline scripts need a nonce-based policy and testing); finer-grained admin roles and policies (all admins are currently equal); retention/deletion jobs; incident contacts; an independent security review.
+**Not yet done:** a Content-Security-Policy (the admin panel's inline scripts need a nonce-based policy and testing); per-record policies and custom roles; retention/deletion jobs; incident contacts; an independent security review.
 
 ## AI boundary (deferred)
 No production AI in MVP. Any later AI requires explicit approval, server-side provider interface, reviewed provider/model and region, budget/rate controls, secret management, data minimization, retention disclosure and evaluation. Anonymous retrieval must be restricted to approved published public sources. Customer-aware retrieval requires authorization before retrieval and strict ownership filtering. Treat prompts/documents as untrusted, defend against prompt injection, cite sources, signal uncertainty and automation, offer human escalation, and prohibit arbitrary privileged tools. No sensitive data sent without informed basis and review.

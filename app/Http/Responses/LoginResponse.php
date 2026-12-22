@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 
 /**
- * Sends administrators to the admin panel and customers to their account.
+ * Sends staff to the admin panel and customers to their account.
  */
 class LoginResponse implements LoginResponseContract
 {
@@ -20,7 +20,7 @@ class LoginResponse implements LoginResponseContract
             return new JsonResponse(['two_factor' => false]);
         }
 
-        $default = $request->user()?->is_admin
+        $default = $request->user()?->isStaff()
             ? Filament::getPanel('admin')->getUrl()
             : config('fortify.home');
 

@@ -26,7 +26,7 @@ class AdminPanelAccessTest extends TestCase
     public function test_admin_user_can_access_the_admin_dashboard(): void
     {
         $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin->forceFill(['role' => 'administrator'])->save();
         $this->actingAs($admin);
 
         $this->get('/admin')->assertOk();

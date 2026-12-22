@@ -164,7 +164,7 @@ class ArticlePageTest extends TestCase
 
     public function test_admin_can_choose_the_image_position(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         $article = Article::factory()->published()->create();
         $service = Service::factory()->create();
 

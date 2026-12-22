@@ -17,7 +17,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_dashboard_includes_the_overview_widget(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(User::factory()->create(['role' => 'administrator']))
             ->get('/admin')
             ->assertOk()
             ->assertSeeLivewire(AdminOverview::class);
@@ -25,7 +25,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_profile_page_opens_inside_the_dashboard_with_a_sidebar_link(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         $this->get('/admin')->assertSee('My profile');
         $this->get('/admin/profile')
@@ -35,7 +35,7 @@ class AdminDashboardTest extends TestCase
 
     public function test_modal_centering_styles_load_after_filament_styles(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(User::factory()->create(['role' => 'administrator']))
             ->get('/admin')
             ->assertOk()
             ->assertSeeInOrder(['filament/filament/app.css', 'grid-template-rows: 1fr auto 1fr'], false);
@@ -48,7 +48,7 @@ class AdminDashboardTest extends TestCase
         Project::factory()->published()->create();
         Project::factory()->create();
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(AdminOverview::class)
             ->assertSeeInOrder(['New enquiries', '2', 'Waiting for a response'])

@@ -56,6 +56,11 @@ class Settings extends Page
 
     public ?array $data = [];
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdministrator();
+    }
+
     public function mount(): void
     {
         $this->form->fill($this->getSettingsForForm());

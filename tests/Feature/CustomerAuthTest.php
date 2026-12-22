@@ -40,7 +40,7 @@ class CustomerAuthTest extends TestCase
         ])->assertRedirect('/account');
 
         $user = User::query()->where('email', 'new@example.test')->sole();
-        $this->assertFalse($user->is_admin);
+        $this->assertFalse($user->isAdministrator());
         $this->assertNull($user->email_verified_at);
         Notification::assertSentTo($user, VerifyEmail::class);
 
@@ -55,11 +55,11 @@ class CustomerAuthTest extends TestCase
             'email' => 'sneaky@example.test',
             'password' => 'a-strong-password-123',
             'password_confirmation' => 'a-strong-password-123',
-            'is_admin' => true,
+            'role' => 'administrator',
         ]);
 
         $user = User::query()->where('email', 'sneaky@example.test')->sole();
-        $this->assertFalse($user->is_admin);
+        $this->assertFalse($user->isAdministrator());
         $this->actingAs($user)->get('/admin')->assertForbidden();
     }
 
@@ -129,7 +129,7 @@ class CustomerAuthTest extends TestCase
 
     public function test_admin_signing_in_on_the_site_is_sent_to_the_admin_panel(): void
     {
-        $admin = User::factory()->create(['is_admin' => true, 'password' => 'correct-password-1']);
+        $admin = User::factory()->create(['role' => 'administrator', 'password' => 'correct-password-1']);
 
         $this->post('/login', ['email' => $admin->email, 'password' => 'correct-password-1'])
             ->assertRedirect('/admin');

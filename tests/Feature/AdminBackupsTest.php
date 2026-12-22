@@ -40,7 +40,7 @@ class AdminBackupsTest extends TestCase
 
     private function actingAsAdmin(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
     }
 
     public function test_admin_can_create_a_backup_containing_the_database_and_uploads(): void

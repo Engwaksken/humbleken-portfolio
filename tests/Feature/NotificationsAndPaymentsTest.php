@@ -159,7 +159,7 @@ class NotificationsAndPaymentsTest extends TestCase
         Settings::set('email_footer_text', 'IT support in Kampala.');
 
         $html = (string) (new EnquiryReceived(Enquiry::factory()->create()))
-            ->toMail(User::factory()->create(['is_admin' => true]))
+            ->toMail(User::factory()->create(['role' => 'administrator']))
             ->render();
 
         $this->assertStringContainsString('HumbleKen IT', $html);
@@ -177,7 +177,7 @@ class NotificationsAndPaymentsTest extends TestCase
         Settings::set('email_signature', 'Ken, HumbleKen IT');
 
         $html = (string) (new EnquiryReceived(Enquiry::factory()->create()))
-            ->toMail(User::factory()->create(['is_admin' => true]))
+            ->toMail(User::factory()->create(['role' => 'administrator']))
             ->render();
 
         $this->assertStringContainsString('Ken, HumbleKen IT', $html);
@@ -196,7 +196,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_bell_and_push_notifications_are_branded(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $alert = new EnquiryReceived(Enquiry::factory()->create());
 
         $this->assertSame('primary', $alert->toDatabase($admin)['iconColor']);
@@ -205,7 +205,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_admin_alerts_use_email_bell_and_push_by_default(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $enquiry = Enquiry::factory()->create();
 
         $this->assertSame(['mail', 'database', WebPushChannel::class], (new EnquiryReceived($enquiry))->via($admin));
@@ -213,7 +213,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_admin_alert_channels_follow_preferences(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $admin->notification_preferences = ['enquiry' => ['mail' => false, 'database' => true, 'push' => false]];
         $admin->save();
 
@@ -222,7 +222,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_new_enquiry_appears_in_the_admin_bell(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $admin->notification_preferences = ['enquiry' => ['mail' => false, 'push' => false]];
         $admin->save();
 
@@ -238,7 +238,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_admin_can_save_notification_settings(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $this->actingAs($admin);
 
         Livewire::test(NotificationSettings::class)
@@ -277,7 +277,7 @@ class NotificationsAndPaymentsTest extends TestCase
             ->postJson(route('admin.push-subscriptions.store'), $payload)
             ->assertForbidden();
 
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $this->actingAs($admin)->postJson(route('admin.push-subscriptions.store'), $payload)->assertCreated();
         $this->assertSame(1, $admin->pushSubscriptions()->count());
 
@@ -296,7 +296,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_admin_can_save_payment_settings_with_encrypted_iotec_secret(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->set('data.currency', 'KES')
@@ -319,7 +319,7 @@ class NotificationsAndPaymentsTest extends TestCase
 
     public function test_iotec_cannot_be_enabled_without_credentials(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->set('data.iotec_enabled', true)

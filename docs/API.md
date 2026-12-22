@@ -140,7 +140,7 @@ when no price is set or the admin has hidden the price for that service.
 | POST | `/auth/logout` | – (Bearer) | 204, revokes the current token |
 | DELETE | `/auth/account` | `password` (Bearer) | 204, permanently deletes the account, its tickets and attachments, and linked bookings and enquiries; 422 on a wrong password |
 
-`User`: `{id, name, email, email_verified: bool, notification_preferences: {ticket_reply: {mail: bool, app: bool}, booking_update: {mail: bool, app: bool}}}`. Administrators cannot sign in through the
+`User`: `{id, name, email, email_verified: bool, notification_preferences: {ticket_reply: {mail: bool, app: bool}, booking_update: {mail: bool, app: bool}}}`. Staff (administrators, editors and support) cannot sign in through the
 API (their accounts are protected by two-factor authentication in the admin panel); the login
 endpoint returns 422 for them.
 

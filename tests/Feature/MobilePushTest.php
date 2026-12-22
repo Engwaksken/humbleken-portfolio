@@ -143,7 +143,7 @@ class MobilePushTest extends TestCase
     public function test_admin_can_save_and_test_the_firebase_key(): void
     {
         Http::fake(['oauth2.googleapis.com/*' => Http::response(['access_token' => 'google-token', 'expires_in' => 3600])]);
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         $json = $this->serviceAccountJson();
 
         Livewire::test(SettingsPage::class)

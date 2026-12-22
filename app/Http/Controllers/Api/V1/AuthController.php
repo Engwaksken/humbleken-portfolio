@@ -48,10 +48,10 @@ class AuthController extends Controller
             throw ValidationException::withMessages(['email' => __('auth.failed')]);
         }
 
-        // Administrator accounts are protected by two-factor authentication in the admin panel;
+        // Staff accounts are protected by two-factor authentication in the admin panel;
         // a password-only token would bypass it.
-        if ($user->is_admin) {
-            throw ValidationException::withMessages(['email' => 'Administrator accounts must sign in through the admin panel.']);
+        if ($user->isStaff()) {
+            throw ValidationException::withMessages(['email' => 'Staff accounts must sign in through the admin panel.']);
         }
 
         return response()->json([

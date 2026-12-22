@@ -18,7 +18,7 @@ class AdminServiceMediaTest extends TestCase
     public function test_admin_can_add_a_sample_image_and_video_to_a_service(): void
     {
         Storage::fake('public');
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(ManageServices::class)
             ->callAction('create', data: [

@@ -36,7 +36,7 @@ class PrivacyAndAccountDeletionTest extends TestCase
 
     public function test_admin_can_replace_the_policy_with_html_and_scripts_are_stripped(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->set('data.privacy_policy', "## My own policy\n\n<strong>I keep things simple.</strong><script>alert(1)</script>")
@@ -157,7 +157,7 @@ HTML);
 
     public function test_administrators_cannot_delete_themselves(): void
     {
-        $admin = User::factory()->create(['is_admin' => true, 'password' => 'secret-password']);
+        $admin = User::factory()->create(['role' => 'administrator', 'password' => 'secret-password']);
 
         $this->actingAs($admin)
             ->delete(route('account.destroy'), ['password' => 'secret-password', 'confirm' => '1']);

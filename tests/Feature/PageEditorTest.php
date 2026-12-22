@@ -213,7 +213,7 @@ class PageEditorTest extends TestCase
 
     public function test_admin_can_edit_pages_and_unused_images_are_removed(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         $old = $this->storeImage('old.png');
         PageContent::save('contact', array_merge(PageContent::raw('contact'), ['image' => $old]));
 
@@ -233,7 +233,7 @@ class PageEditorTest extends TestCase
 
     public function test_admin_can_upload_page_and_gallery_images(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SitePages::class)
             ->set('data.services.image', [UploadedFile::fake()->image('header.jpg', 2400, 300)])
@@ -265,7 +265,7 @@ class PageEditorTest extends TestCase
 
     public function test_customers_cannot_open_the_page_editor(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => false]));
+        $this->actingAs(User::factory()->create(['role' => 'customer']));
 
         $this->get(SitePages::getUrl())->assertForbidden();
     }

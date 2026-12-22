@@ -23,7 +23,7 @@ class SubmissionController extends Controller
     {
         $enquiry = Enquiry::create($request->safe()->except('website'));
 
-        Notification::send(User::query()->where('is_admin', true)->get(), new EnquiryReceived($enquiry));
+        Notification::send(User::query()->managingRequests()->get(), new EnquiryReceived($enquiry));
         ClientAutoReply::sendFor($enquiry);
 
         $message = 'Thank you. Your enquiry has been received and will be reviewed shortly.';
@@ -43,7 +43,7 @@ class SubmissionController extends Controller
 
         $booking = BookingRequest::create($data + ['user_id' => $request->user('sanctum')?->getKey()]);
 
-        Notification::send(User::query()->where('is_admin', true)->get(), new BookingRequestReceived($booking));
+        Notification::send(User::query()->managingRequests()->get(), new BookingRequestReceived($booking));
         ClientAutoReply::sendFor($booking);
 
         $message = 'Thank you. Your appointment request has been received. I will contact you to confirm availability.';

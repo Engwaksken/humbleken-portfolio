@@ -3,6 +3,11 @@
     $heroPosition = $imageUrl ? $service->featuredImagePosition()->heroPosition() : null;
 @endphp
 <x-layouts.site :title="$service->name.' | '.$brandName" :description="$service->summary ?: $service->description" :og-image="$imageUrl">
+    <x-slot:head>
+        {{ \App\Support\StructuredData::service($service, $owner) }}
+        {{ \App\Support\StructuredData::breadcrumbs(['Services' => route('services.index'), $service->name => route('services.show', ['slug' => $service->slug])]) }}
+    </x-slot:head>
+
     <x-page-hero :eyebrow="$service->category?->name ?? 'Service'" :title="$service->name" :intro="$service->summary"
         :image="$heroPosition ? $imageUrl : null" :image-alt="$service->name" :image-position="$heroPosition">
         <x-slot:before>

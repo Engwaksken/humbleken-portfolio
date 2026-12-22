@@ -36,7 +36,7 @@ Planning decisions below reflect the approved direction, not proof that the asso
 ## ADR-0008: Knowledge articles, search and SEO
 - **Status:** Implemented for MVP.
 - **Decision:** Articles share the projects' draft/scheduled publishing and safe Markdown rendering through a `Publishable` trait and a common `PublicationStatus` enum. Each article has at most one category and any number of tags. Search is a case-insensitive keyword match (`LIKE`) on title, excerpt and body, combined with category and tag filters; it is portable across SQLite and PostgreSQL. A full-text index can replace it once the production database is chosen and content volume justifies it. `/sitemap.xml` lists only public pages. Pages carry description, canonical and Open Graph tags; articles add published and modified times.
-- **Consequences:** `public/robots.txt` does not yet reference the sitemap because the production domain is open; add `Sitemap: https://<domain>/sitemap.xml` at launch.
+- **Consequences:** `public/robots.txt` references the sitemap on the production domain.
 
 ## ADR-0009: Customer accounts and support tickets
 - **Status:** Implemented for MVP. Booking requests and ticket attachments **deferred** pending owner decisions (booking rules, timezone, storage).

@@ -45,10 +45,6 @@ class SitePageController extends Controller
 
     public function contact(): View
     {
-        $links = Settings::get('social_links');
-        $links = is_string($links) ? json_decode($links, true) : $links;
-        $socialLinks = collect(is_array($links) ? $links : [])->filter(fn ($url) => is_string($url) && preg_match('#^https?://#i', trim($url)))->all();
-
         return view('pages.contact', [
             'services' => Service::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'contactEmail' => Settings::get('contact_email'),
@@ -56,7 +52,7 @@ class SitePageController extends Controller
             'whatsapp' => Settings::get('whatsapp'),
             'businessHours' => Settings::get('business_hours'),
             'address' => Settings::get('address'),
-            'socialLinks' => $socialLinks,
+            'socialLinks' => Settings::socialLinks(),
             'page' => PageContent::get('contact'),
         ]);
     }

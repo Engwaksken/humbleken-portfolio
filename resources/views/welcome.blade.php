@@ -8,6 +8,10 @@
     $heroHasAside = $heroImageSide !== null || $hero['aside'] === 'card';
 @endphp
 <x-layouts.site :title="$brandName.' | '.$tagline" :description="$hero['intro']">
+    <x-slot:head>
+        {{ \App\Support\StructuredData::home($brandName, $owner) }}
+    </x-slot:head>
+
     {{-- Hero --}}
     <section @class([
         'relative isolate overflow-hidden border-b border-line',

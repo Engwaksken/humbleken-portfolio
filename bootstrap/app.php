@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\PublicMaintenanceMode;
+use App\Http\Middleware\RedirectToCanonicalHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Backups;
 use App\Support\Settings;
@@ -19,7 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(append: [PublicMaintenanceMode::class]);
+        // Web pages only: redirecting API calls would drop the mobile app's sign-in token.
+        $middleware->web(append: [PublicMaintenanceMode::class], prepend: [RedirectToCanonicalHost::class]);
         $middleware->api(prepend: [ForceJsonResponse::class]);
     })
     ->withSchedule(function (Schedule $schedule): void {

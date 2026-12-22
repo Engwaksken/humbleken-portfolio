@@ -39,6 +39,11 @@ class ServiceResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canManageContent();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema

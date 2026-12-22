@@ -5,9 +5,9 @@
     <div class="mx-auto w-full max-w-4xl section px-4 sm:px-6">
         <h1 class="text-3xl font-semibold tracking-tight">Hello, {{ auth()->user()->name }}</h1>
 
-        @if (auth()->user()->is_admin)
+        @if (auth()->user()->isStaff())
             <p class="mt-4 border-l-2 border-brand bg-white px-4 py-3 text-sm">
-                You are an administrator. <a href="{{ filament()->getPanel('admin')->getUrl() }}" class="{{ $linkClass }} font-semibold">Go to the admin dashboard</a>
+                Your role is {{ auth()->user()->role->getLabel() }}. <a href="{{ filament()->getPanel('admin')->getUrl() }}" class="{{ $linkClass }} font-semibold">Go to the admin dashboard</a>
             </p>
         @endif
 

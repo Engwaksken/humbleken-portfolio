@@ -73,6 +73,7 @@ class MailSettingsTest extends TestCase
 
     public function test_admin_saves_smtp_settings_with_encrypted_password(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         Livewire::test(SettingsPage::class)
             ->fillForm([
                 'mail_enabled' => true,
@@ -96,6 +97,7 @@ class MailSettingsTest extends TestCase
 
     public function test_enabling_without_server_or_sender_is_rejected(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         Livewire::test(SettingsPage::class)
             ->fillForm(['mail_enabled' => true, 'mail_host' => '', 'mail_from_address' => ''])
             ->call('save')
@@ -106,6 +108,7 @@ class MailSettingsTest extends TestCase
 
     public function test_stored_password_is_not_sent_to_the_settings_form(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         $this->enableSmtp();
 
         $component = Livewire::test(SettingsPage::class);
@@ -117,7 +120,7 @@ class MailSettingsTest extends TestCase
     public function test_admin_can_send_a_test_email_with_unsaved_settings(): void
     {
         Mail::fake();
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(SettingsPage::class)
             ->fillForm([
@@ -132,7 +135,7 @@ class MailSettingsTest extends TestCase
 
     public function test_unreachable_smtp_server_reports_a_helpful_error(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         // Nothing listens on port 1, so the connection is refused immediately.
         Livewire::test(SettingsPage::class)

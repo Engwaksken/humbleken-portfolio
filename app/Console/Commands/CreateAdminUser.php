@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
@@ -54,7 +55,7 @@ class CreateAdminUser extends Command
             'email' => $email,
             'password' => Hash::make($secret),
         ]);
-        $user->is_admin = true;
+        $user->role = UserRole::Administrator;
         $user->email_verified_at = now();
         // Lets the administrator get a sign-in code by email if the authenticator app is unavailable.
         $user->has_email_authentication = true;

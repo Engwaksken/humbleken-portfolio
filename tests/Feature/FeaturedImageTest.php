@@ -111,7 +111,7 @@ class FeaturedImageTest extends TestCase
 
     public function test_admin_can_upload_an_article_featured_image(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         $article = Article::factory()->published()->create();
 
         Livewire::test(ManageArticles::class)

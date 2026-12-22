@@ -13,7 +13,7 @@ class AdminServiceResourceAccessTest extends TestCase
     private function admin(): User
     {
         $admin = User::factory()->create();
-        $admin->forceFill(['is_admin' => true])->save();
+        $admin->forceFill(['role' => 'administrator'])->save();
 
         return $admin;
     }

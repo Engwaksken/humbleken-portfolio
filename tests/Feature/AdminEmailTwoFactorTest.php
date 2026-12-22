@@ -26,7 +26,7 @@ class AdminEmailTwoFactorTest extends TestCase
 
     private function admin(bool $emailCodes = true): User
     {
-        $admin = User::factory()->create(['email' => 'admin@example.test', 'is_admin' => true]);
+        $admin = User::factory()->create(['email' => 'admin@example.test', 'role' => 'administrator']);
         $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
         $admin->toggleEmailAuthentication($emailCodes);
 

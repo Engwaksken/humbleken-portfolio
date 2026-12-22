@@ -36,6 +36,11 @@ class Backups extends Page implements HasTable
 
     protected static ?int $navigationSort = 110;
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->isAdministrator();
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema

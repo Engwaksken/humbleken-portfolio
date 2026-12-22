@@ -31,7 +31,7 @@ class AdminKnowledgeResourceTest extends TestCase
     #[DataProvider('adminPages')]
     public function test_admin_can_open_knowledge_pages(string $path): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]))
+        $this->actingAs(User::factory()->create(['role' => 'administrator']))
             ->get($path)
             ->assertOk();
     }
@@ -39,7 +39,7 @@ class AdminKnowledgeResourceTest extends TestCase
     #[DataProvider('adminPages')]
     public function test_non_admin_cannot_open_knowledge_pages(string $path): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => false]))
+        $this->actingAs(User::factory()->create(['role' => 'customer']))
             ->get($path)
             ->assertForbidden();
     }
@@ -52,7 +52,7 @@ class AdminKnowledgeResourceTest extends TestCase
 
     public function test_admin_can_create_an_article_with_a_new_tag_in_modals(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(ManageArticles::class)
             ->callAction('create', data: [
@@ -68,7 +68,7 @@ class AdminKnowledgeResourceTest extends TestCase
     public function test_admin_can_edit_and_delete_an_article_in_modals(): void
     {
         $article = Article::factory()->create();
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
 
         Livewire::test(ManageArticles::class)
             ->callAction(TestAction::make('edit')->table($article), data: ['title' => 'Renamed article'])

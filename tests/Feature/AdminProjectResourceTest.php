@@ -19,7 +19,7 @@ class AdminProjectResourceTest extends TestCase
 
     private function actingAsAdmin(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
     }
 
     public function test_admin_can_list_projects(): void
@@ -118,7 +118,7 @@ class AdminProjectResourceTest extends TestCase
 
     public function test_non_admin_cannot_manage_projects(): void
     {
-        $this->actingAs(User::factory()->create(['is_admin' => false]))
+        $this->actingAs(User::factory()->create(['role' => 'customer']))
             ->get('/admin/projects')
             ->assertForbidden();
     }

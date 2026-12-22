@@ -21,7 +21,7 @@ class AdminTabbedFormsTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
     }
 
     public function test_project_form_is_split_into_tabs(): void

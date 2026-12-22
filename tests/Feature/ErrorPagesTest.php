@@ -37,7 +37,7 @@ class ErrorPagesTest extends TestCase
 
     public function test_customer_opening_admin_sees_403_with_sign_out_option(): void
     {
-        $this->actingAs(User::factory()->create(['email' => 'customer@example.test', 'is_admin' => false]));
+        $this->actingAs(User::factory()->create(['email' => 'customer@example.test', 'role' => 'customer']));
 
         $this->get('/admin')
             ->assertForbidden()

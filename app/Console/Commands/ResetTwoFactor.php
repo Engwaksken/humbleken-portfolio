@@ -46,7 +46,7 @@ class ResetTwoFactor extends Command
         $user->saveAppAuthenticationRecoveryCodes(null);
 
         $this->info("Two-factor sign-in was turned off for {$user->email}.");
-        if ($user->is_admin) {
+        if ($user->isStaff()) {
             $this->line($user->hasEmailAuthentication()
                 ? 'They can sign in with a code sent to their email, then set up the authenticator app again from their profile. Remove the old entry from the app first.'
                 : 'They will be asked to set it up again after signing in with their password. Remove the old entry from the authenticator app first.');

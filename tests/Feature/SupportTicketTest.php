@@ -27,7 +27,7 @@ class SupportTicketTest extends TestCase
 
     public function test_customer_can_open_a_ticket_and_admins_are_notified(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $customer = User::factory()->create();
 
         $response = $this->actingAs($customer)->post('/account/tickets', [
@@ -114,7 +114,7 @@ class SupportTicketTest extends TestCase
     public function test_admin_without_ownership_cannot_use_customer_ticket_pages(): void
     {
         // Admins work tickets in the admin panel; the customer area is strictly owner-only.
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $ticket = SupportTicket::factory()->create();
 
         $this->actingAs($admin)->get(route('account.tickets.show', $ticket))->assertNotFound();
@@ -123,7 +123,7 @@ class SupportTicketTest extends TestCase
     public function test_internal_notes_are_hidden_from_the_customer(): void
     {
         $customer = User::factory()->create();
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $ticket = SupportTicket::factory()->for($customer)->create();
         $ticket->addReply($customer, 'Customer message here');
         $ticket->addReply($admin, 'Staff only: check their firewall', internal: true);
@@ -139,7 +139,7 @@ class SupportTicketTest extends TestCase
 
     public function test_customer_reply_reopens_an_answered_ticket(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $customer = User::factory()->create();
         $ticket = SupportTicket::factory()->for($customer)->create(['status' => TicketStatus::Answered]);
 
@@ -170,7 +170,7 @@ class SupportTicketTest extends TestCase
     public function test_staff_reply_marks_ticket_answered_but_internal_note_does_not(): void
     {
         $customer = User::factory()->create();
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $ticket = SupportTicket::factory()->for($customer)->create();
 
         $ticket->addReply($admin, 'Internal thought', internal: true);

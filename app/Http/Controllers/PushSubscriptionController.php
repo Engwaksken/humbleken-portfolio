@@ -8,13 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Stores and removes browser push subscriptions for administrators.
+ * Stores and removes browser push subscriptions for staff who receive alerts.
  */
 class PushSubscriptionController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->is_admin, 403);
+        abort_unless($request->user()?->canManageRequests(), 403);
 
         $data = $request->validate([
             'endpoint' => ['required', 'url:https', 'max:1000'],
@@ -38,7 +38,7 @@ class PushSubscriptionController extends Controller
 
     public function destroy(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->is_admin, 403);
+        abort_unless($request->user()?->canManageRequests(), 403);
 
         $data = $request->validate(['endpoint' => ['required', 'string', 'max:1000']]);
 

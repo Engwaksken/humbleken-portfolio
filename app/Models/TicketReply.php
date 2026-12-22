@@ -46,6 +46,6 @@ class TicketReply extends Model
 
     public function isFromStaff(): bool
     {
-        return (bool) $this->user?->is_admin;
+        return (bool) $this->user?->canManageRequests();
     }
 }

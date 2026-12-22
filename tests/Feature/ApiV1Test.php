@@ -173,7 +173,7 @@ class ApiV1Test extends TestCase
 
     public function test_administrators_cannot_get_api_tokens(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
 
         $this->postJson('/api/v1/auth/login', ['email' => $admin->email, 'password' => 'password', 'device_name' => 'Phone'])
             ->assertJsonValidationErrors(['email']);
@@ -202,7 +202,7 @@ class ApiV1Test extends TestCase
             ->json('data.id');
 
         $ticket = SupportTicket::find($ticketId);
-        $staff = User::factory()->create(['is_admin' => true]);
+        $staff = User::factory()->create(['role' => 'administrator']);
         $ticket->addReply($staff, 'Please power-cycle it.');
         $ticket->addReply($staff, 'Internal: customer is on old firmware.', internal: true);
 

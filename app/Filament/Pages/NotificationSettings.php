@@ -21,7 +21,7 @@ use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
 /**
- * Each administrator chooses which alerts they receive by email, in the dashboard
+ * Everyone who handles enquiries, appointments and tickets chooses which alerts they receive by email, in the dashboard
  * bell and as browser push notifications.
  */
 class NotificationSettings extends Page
@@ -37,6 +37,11 @@ class NotificationSettings extends Page
     protected static ?int $navigationSort = 95;
 
     public ?array $data = [];
+
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canManageRequests();
+    }
 
     public function mount(): void
     {

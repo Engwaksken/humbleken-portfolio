@@ -69,8 +69,8 @@ class EnquirySubmissionTest extends TestCase
 
     public function test_admins_are_notified_but_other_users_are_not(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
-        $customer = User::factory()->create(['is_admin' => false]);
+        $admin = User::factory()->create(['role' => 'administrator']);
+        $customer = User::factory()->create(['role' => 'customer']);
 
         $this->post('/enquiries', $this->validPayload());
 

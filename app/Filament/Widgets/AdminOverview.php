@@ -21,6 +21,17 @@ class AdminOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
+        return [
+            ...(EnquiryResource::canAccess() ? $this->requestStats() : []),
+            ...(ProjectResource::canAccess() ? $this->contentStats() : []),
+        ];
+    }
+
+    /**
+     * @return array<Stat>
+     */
+    private function requestStats(): array
+    {
         $newEnquiries = Enquiry::query()->where('status', EnquiryStatus::New)->count();
         $openTickets = SupportTicket::query()->where('status', TicketStatus::Open)->count();
 
@@ -33,6 +44,15 @@ class AdminOverview extends StatsOverviewWidget
                 ->description(SupportTicket::query()->where('status', TicketStatus::Answered)->count().' waiting on customers')
                 ->color($openTickets > 0 ? 'warning' : 'success')
                 ->url(SupportTicketResource::getUrl('index')),
+        ];
+    }
+
+    /**
+     * @return array<Stat>
+     */
+    private function contentStats(): array
+    {
+        return [
             Stat::make('Published projects', Project::query()->published()->count())
                 ->description(Project::query()->count().' in total, including drafts')
                 ->url(ProjectResource::getUrl('index')),

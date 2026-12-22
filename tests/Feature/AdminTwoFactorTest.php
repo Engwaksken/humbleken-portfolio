@@ -36,15 +36,24 @@ class AdminTwoFactorTest extends TestCase
 
     public function test_admins_without_two_factor_are_sent_to_set_it_up(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
 
         $this->actingAs($admin)->get('/admin')->assertRedirectContains('multi-factor-authentication');
         $this->actingAs($admin)->get('/admin/enquiries')->assertRedirectContains('multi-factor-authentication');
     }
 
+    public function test_editors_and_support_staff_must_also_set_up_two_factor(): void
+    {
+        foreach (['editor', 'support'] as $role) {
+            $this->actingAs(User::factory()->create(['role' => $role]))
+                ->get('/admin')
+                ->assertRedirectContains('multi-factor-authentication');
+        }
+    }
+
     public function test_admins_with_two_factor_configured_can_use_the_panel(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
 
         $this->actingAs($admin)->get('/admin')->assertOk();

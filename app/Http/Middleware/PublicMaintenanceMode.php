@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Shows visitors a maintenance page when switched on in admin Settings, while the
- * admin panel stays usable and signed-in administrators can still preview the site.
+ * admin panel stays usable and signed-in staff can still preview the site.
  */
 class PublicMaintenanceMode
 {
@@ -24,7 +24,7 @@ class PublicMaintenanceMode
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (! static::isEnabled() || $request->is(self::ALWAYS_AVAILABLE) || $request->user()?->is_admin) {
+        if (! static::isEnabled() || $request->is(self::ALWAYS_AVAILABLE) || $request->user()?->isStaff()) {
             return $next($request);
         }
 

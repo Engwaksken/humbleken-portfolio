@@ -29,6 +29,11 @@ class BookingRequestResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->canManageRequests();
+    }
+
     public static function canCreate(): bool
     {
         return false;

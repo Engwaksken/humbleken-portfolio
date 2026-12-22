@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Settings as SettingsPage;
+use App\Models\User;
 use App\Support\AiChat;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -116,6 +117,7 @@ class ChatbotTest extends TestCase
 
     public function test_admin_can_configure_provider_and_key_is_encrypted_at_rest(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         Livewire::test(SettingsPage::class)
             ->fillForm([
                 'ai_chat_enabled' => true,
@@ -134,6 +136,7 @@ class ChatbotTest extends TestCase
 
     public function test_admin_can_test_unsaved_ai_provider_configuration(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         Http::fake(['api.example.test/*' => Http::response([
             'choices' => [['message' => ['content' => 'OK']]],
         ])]);
@@ -155,6 +158,7 @@ class ChatbotTest extends TestCase
 
     public function test_ai_connection_test_reports_provider_authentication_failure(): void
     {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
         Http::fake(['api.example.test/*' => Http::response(['error' => ['message' => 'Unauthorized']], 401)]);
 
         Livewire::test(SettingsPage::class)

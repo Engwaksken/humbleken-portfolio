@@ -17,8 +17,8 @@ class DeleteAccountController extends Controller
     {
         $user = $request->user();
 
-        if ($user->is_admin) {
-            return back()->withErrors(['password' => 'Administrator accounts cannot be deleted from this page.'], 'deleteAccount');
+        if ($user->isStaff()) {
+            return back()->withErrors(['password' => 'Staff accounts cannot be deleted from this page.'], 'deleteAccount');
         }
 
         $request->validateWithBag('deleteAccount', [

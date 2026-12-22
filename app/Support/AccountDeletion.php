@@ -17,9 +17,9 @@ class AccountDeletion
 {
     public static function delete(User $user): void
     {
-        // Administrator accounts are removed from the server, never self-service.
-        if ($user->is_admin) {
-            throw new InvalidArgumentException('Administrator accounts cannot be deleted this way.');
+        // Staff must be changed to a customer by an administrator first.
+        if ($user->isStaff()) {
+            throw new InvalidArgumentException('Staff accounts cannot be deleted this way.');
         }
 
         $attachmentPaths = $user->supportTickets()

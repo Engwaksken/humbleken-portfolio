@@ -12,7 +12,7 @@ class ResetTwoFactorCommandTest extends TestCase
 
     private function adminWithTwoFactor(): User
     {
-        $admin = User::factory()->create(['email' => 'admin@example.test', 'is_admin' => true]);
+        $admin = User::factory()->create(['email' => 'admin@example.test', 'role' => 'administrator']);
         $admin->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
         $admin->saveAppAuthenticationRecoveryCodes(['hashed-code-1', 'hashed-code-2']);
 

@@ -21,7 +21,7 @@ class BookingRequestTest extends TestCase
 
     public function test_visitor_can_request_an_appointment_and_admins_are_notified(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['role' => 'administrator']);
         $this->post(route('booking-requests.store'), [
             'name' => 'Ken', 'email' => 'ken@example.test', 'preferred_at' => now()->addDays(3)->format('Y-m-d\TH:i'),
             'message' => 'Discuss reliability.',

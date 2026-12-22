@@ -33,6 +33,22 @@ class Settings
         return route('site-assets.show', ['key' => $key]);
     }
 
+    /**
+     * Links to the owner's public profiles, by platform. Anything but http(s) is dropped.
+     *
+     * @return array<string, string>
+     */
+    public static function socialLinks(): array
+    {
+        $links = static::get('social_links');
+        $links = is_string($links) ? json_decode($links, true) : $links;
+
+        return collect(is_array($links) ? $links : [])
+            ->filter(fn ($url): bool => is_string($url) && preg_match('#^https?://#i', trim($url)) === 1)
+            ->map(fn (string $url): string => trim($url))
+            ->all();
+    }
+
     public static function set(string $key, mixed $value): void
     {
         static::model()->updateOrCreate(['key' => $key], ['value' => static::normalize($value)]);

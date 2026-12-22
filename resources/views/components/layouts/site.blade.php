@@ -4,8 +4,20 @@
     'ogType' => 'website',
     // Image for link previews; the logo is used when a page has none of its own.
     'ogImage' => null,
+    // Keeps a page out of search results. Sign-in pages and article searches are always left out.
+    'noindex' => false,
 ])
 @php
+    // Search engines show about 155 characters, on one line.
+    $metaDescription = \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish(strip_tags((string) ($description ?: $tagline))), 155, preserveWords: true);
+    // One address per page: filters are dropped, but page 2 and later are pages of their own.
+    $canonicalUrl = rtrim(request()->getSchemeAndHttpHost().request()->getPathInfo(), '/');
+    if (request()->integer('page') > 1) {
+        $canonicalUrl .= '?page='.request()->integer('page');
+    }
+    $noindex = $noindex
+        || request()->routeIs('login', 'register', 'password.*', 'verification.*', 'account.dashboard', 'account.bookings.*', 'account.tickets.*')
+        || (request()->routeIs('articles.index') && request()->filled('q'));
     $navItems = array_values(array_filter([
         ['label' => 'Services', 'route' => 'services.index', 'active' => 'services.*'],
         $hasPublishedProjects ? ['label' => 'Projects', 'route' => 'projects.index', 'active' => 'projects.*'] : null,
@@ -24,14 +36,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <title>{{ $title ?? $brandName }}</title>
-    <meta name="description" content="{{ $description ?? $tagline }}">
+    <meta name="description" content="{{ $metaDescription }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    @if ($noindex)
+        <meta name="robots" content="noindex, follow">
+    @endif
+    <link rel="canonical" href="{{ $canonicalUrl }}">
     <meta property="og:type" content="{{ $ogType }}">
     <meta property="og:site_name" content="{{ $brandName }}">
     <meta property="og:title" content="{{ $title ?? $brandName }}">
-    <meta property="og:description" content="{{ $description ?? $tagline }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     @if ($faviconUrl)
         <link rel="icon" href="{{ $faviconUrl }}">
     @endif

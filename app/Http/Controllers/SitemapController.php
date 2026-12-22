@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\Project;
+use App\Models\Service;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
@@ -13,7 +14,14 @@ class SitemapController extends Controller
         $projects = Project::query()->published()->get(['slug', 'updated_at']);
         $articles = Article::query()->published()->get(['slug', 'updated_at']);
 
-        $urls = collect([['loc' => route('home'), 'lastmod' => null], ['loc' => route('privacy'), 'lastmod' => null]])
+        $services = Service::query()->where('is_active', true)->orderBy('sort_order')->get(['slug', 'updated_at']);
+
+        $urls = collect(['home', 'services.index', 'approach', 'booking', 'contact', 'privacy'])
+            ->map(fn (string $name): array => ['loc' => route($name), 'lastmod' => null])
+            ->concat($services->map(fn (Service $service) => [
+                'loc' => route('services.show', ['slug' => $service->slug]),
+                'lastmod' => $service->updated_at,
+            ]))
             ->when($projects->isNotEmpty(), fn ($urls) => $urls->push(['loc' => route('projects.index'), 'lastmod' => null]))
             ->when($articles->isNotEmpty(), fn ($urls) => $urls->push(['loc' => route('articles.index'), 'lastmod' => null]))
             ->concat($projects->map(fn (Project $project) => [

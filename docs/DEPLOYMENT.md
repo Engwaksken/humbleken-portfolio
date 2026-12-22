@@ -27,6 +27,6 @@ These follow from the code and hold whatever target is chosen.
 - **Backups:** the admin Backups page zips the database plus `storage/app/public` into `storage/app/private/site-backups` (never the code base or `.env`). SQLite is snapshotted from PHP; PostgreSQL or MySQL needs `pg_dump`/`mysqldump` installed on the host. Backups on the same server do not survive a server loss: download copies or add an off-site disk in `config/backup.php`, and rehearse a restore.
 - **Maintenance:** use the switch under admin Settings → Maintenance for planned work. It leaves `/admin`, `/up` and the API health check available. `php artisan down` still exists for deployments but also blocks the admin panel.
 - **Health checks:** `/up` (framework) and `/api/v1/health` (JSON).
-- **Search engines:** once the domain is known, add `Sitemap: https://<domain>/sitemap.xml` to `public/robots.txt`.
+- **Search engines:** `public/robots.txt` points to `https://www.humbleken.com/sitemap.xml`; change it if the domain changes. With `APP_ENV=production` and `APP_URL=https://www.humbleken.com`, web pages requested over `http` or without `www` are redirected (301) to that address. Submit the sitemap in Google Search Console and Bing Webmaster Tools.
 
 Deployment commands specific to a host, worker counts, database settings, region and recovery objectives depend on the OPEN target and are intentionally not invented here. See [SECURITY.md](SECURITY.md) for operational controls.

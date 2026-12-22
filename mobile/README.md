@@ -31,6 +31,8 @@ flutter run                  # pick a device when prompted
   Firebase service account key, pasted in admin Settings, Mobile app. Customers get a phone
   notification when I reply to a ticket or change their booking status, and can turn each off
   on the Account screen. Push is Android only; iOS would need APNs setup.
+- **Java:** Gradle runs on Java 21 (`android/gradle/gradle-daemon-jvm.properties`), because Android
+  lint crashes on Java 17. Install a Java 21 JDK if the build cannot find one.
 - **Version:** bump `version:` in `pubspec.yaml` before each upload. The number after `+` is
   the Android version code and must go up every time (`1.0.0+1`, `1.0.1+2`, ...).
 

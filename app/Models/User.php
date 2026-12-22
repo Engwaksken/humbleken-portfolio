@@ -55,6 +55,18 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         'app_authentication_recovery_codes',
     ];
 
+    protected static function booted(): void
+    {
+        // Signs the mobile app out when the role changes (a customer's token needed only a
+        // password), and for staff when their password or authenticator app changes.
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('role') || ($user->isStaff() && $user->wasChanged(['password', 'app_authentication_secret']))) {
+                $user->tokens()->delete();
+                $user->deviceTokens()->delete();
+            }
+        });
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->isStaff();

@@ -30,6 +30,7 @@ class NotificationPreferences
         'mail' => 'Email',
         'database' => 'Dashboard bell',
         'push' => 'Browser push',
+        'app' => 'Phone app',
     ];
 
     /** "app" is a push notification on phones signed in to the mobile app. */
@@ -38,10 +39,27 @@ class NotificationPreferences
         'app' => 'Phone notifications',
     ];
 
+    /** Channels that customers and staff can switch inside the mobile app. */
+    public const APP_CHANNELS = self::CUSTOMER_CHANNELS;
+
     /** The website account page only manages email; phone notifications are set in the app. */
     public const CUSTOMER_WEB_CHANNELS = [
         'mail' => 'Email',
     ];
+
+    /**
+     * The alerts this user can receive, for the settings in the mobile app.
+     *
+     * @return array<string, string>
+     */
+    public static function appEvents(User $user): array
+    {
+        return match (true) {
+            $user->canManageRequests() => self::ADMIN_EVENTS,
+            $user->isStaff() => [],
+            default => self::CUSTOMER_EVENTS,
+        };
+    }
 
     public static function wants(User $user, string $event, string $channel): bool
     {

@@ -12,3 +12,9 @@ linter:
     prefer_final_locals: true
     prefer_single_quotes: true
     avoid_print: true
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**

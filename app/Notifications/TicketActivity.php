@@ -33,6 +33,11 @@ class TicketActivity extends AdminAlert
         return SupportTicketResource::getRecordUrl($this->ticket);
     }
 
+    public function appRoute(): string
+    {
+        return "/staff/tickets/{$this->ticket->id}";
+    }
+
     public function icon(): string
     {
         return 'heroicon-o-lifebuoy';

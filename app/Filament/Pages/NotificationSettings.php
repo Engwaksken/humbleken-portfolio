@@ -22,7 +22,7 @@ use UnitEnum;
 
 /**
  * Everyone who handles enquiries, appointments and tickets chooses which alerts they receive by email, in the dashboard
- * bell and as browser push notifications.
+ * bell, as browser push notifications and on phones signed in to the mobile app.
  */
 class NotificationSettings extends Page
 {
@@ -65,7 +65,7 @@ class NotificationSettings extends Page
             }
 
             $sections[] = Section::make($label)
-                ->columns(3)
+                ->columns(['sm' => 2, 'lg' => 4])
                 ->schema($toggles);
         }
 

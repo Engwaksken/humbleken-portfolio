@@ -10,6 +10,9 @@ class AppConfig {
   /// The live website. The app always talks to it.
   static const String productionUrl = 'https://www.humbleken.com';
 
+  /// A page of the website's admin panel, e.g. `articles`.
+  static String adminUrl([String path = '']) => path.isEmpty ? '$productionUrl/admin' : '$productionUrl/admin/$path';
+
   /// Origin of the Laravel app, without the `/api/v1` suffix.
   final String apiBaseUrl;
 

@@ -1,14 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api/api_exception.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/push/push_messaging.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/utils/links.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/paginated_list_view.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../../core/widgets/tappable_card.dart';
 import '../../tickets/data/tickets_repository.dart';
 import '../../tickets/presentation/ticket_tile.dart';
 import '../data/auth_repository.dart';
@@ -24,7 +27,7 @@ class AccountScreen extends ConsumerWidget {
 
     final Widget body;
     if (user != null) {
-      body = _SignedInView(user: user);
+      body = user.isStaff ? _StaffAccountView(user: user) : _SignedInView(user: user);
     } else if (auth.isLoading) {
       body = const LoadingView(label: 'Loading your account');
     } else if (auth.hasError) {
@@ -44,7 +47,7 @@ class AccountScreen extends ConsumerWidget {
 
     return TopLevelScaffold(
       body: body,
-      floatingActionButton: user != null && user.emailVerified
+      floatingActionButton: user != null && !user.isStaff && user.emailVerified
           ? FloatingActionButton.extended(
               onPressed: () => context.push(Routes.newTicket),
               icon: const Icon(Icons.add),
@@ -111,6 +114,61 @@ class _SignedInView extends ConsumerWidget {
   }
 }
 
+/// Staff do not open tickets or delete their account here, so they only get
+/// their profile, alerts and a link to the full admin panel.
+class _StaffAccountView extends ConsumerWidget {
+  const _StaffAccountView({required this.user});
+
+  final AppUser user;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return RefreshIndicator(
+      onRefresh: () => ref.read(authControllerProvider.notifier).refreshUser().catchError((_) {}),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+        children: [
+          ContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _ProfileCard(user: user),
+                if (user.notificationEvents.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  _NotificationSettingsCard(user: user),
+                ],
+                const SizedBox(height: 16),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.admin_panel_settings_outlined),
+                        title: const Text('Open the admin panel'),
+                        subtitle: const Text('Opens in your browser, with its own sign-in'),
+                        trailing: const Icon(Icons.open_in_new),
+                        onTap: () => openExternalUrl(context, AppConfig.adminUrl()),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.privacy_tip_outlined),
+                        title: const Text('Privacy policy'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.privacy),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ProfileCard extends ConsumerWidget {
   const _ProfileCard({required this.user});
   final AppUser user;
@@ -135,6 +193,10 @@ class _ProfileCard extends ConsumerWidget {
                   user.email,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
+                if (user.isStaff) ...[
+                  const SizedBox(height: 8),
+                  InfoPill(label: user.roleLabel, icon: Icons.verified_user_outlined),
+                ],
               ],
             ),
             OutlinedButton.icon(
@@ -143,7 +205,11 @@ class _ProfileCard extends ConsumerWidget {
                   context: context,
                   builder: (context) => AlertDialog(
                     title: const Text('Sign out?'),
-                    content: const Text('You will need to sign in again to see your tickets.'),
+                    content: Text(
+                      user.isStaff
+                          ? 'You will need your password and a two-factor code to sign in again.'
+                          : 'You will need to sign in again to see your tickets.',
+                    ),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
                       FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sign out')),
@@ -206,7 +272,7 @@ class _NotificationSettingsCardState extends ConsumerState<_NotificationSettings
               title: Semantics(header: true, child: Text('Notifications', style: theme.textTheme.titleMedium)),
               subtitle: const Text('Important account emails, such as password resets, are always sent.'),
             ),
-            for (final MapEntry(key: event, value: label) in AppUser.notificationEvents.entries) ...[
+            for (final MapEntry(key: event, value: label) in user.notificationEvents.entries) ...[
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: Text(label, style: theme.textTheme.labelLarge),

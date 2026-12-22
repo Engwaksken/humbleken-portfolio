@@ -13,6 +13,10 @@ class AppUser {
     required this.name,
     required this.email,
     required this.emailVerified,
+    this.role = 'customer',
+    this.roleLabel = 'Customer',
+    this.canManageRequests = false,
+    this.canManageContent = false,
     this.notificationPreferences = const {},
   });
 
@@ -21,14 +25,38 @@ class AppUser {
   final String email;
   final bool emailVerified;
 
+  /// `customer`, or a staff role: `administrator`, `editor` or `support`.
+  final String role;
+  final String roleLabel;
+
+  /// Enquiries, appointment requests and support tickets.
+  final bool canManageRequests;
+
+  /// Articles and projects.
+  final bool canManageContent;
+
+  bool get isStaff => role != 'customer';
+
   /// `{event: {channel: on}}`, e.g. `{"ticket_reply": {"mail": true, "app": false}}`.
   /// Missing values mean "on".
   final Map<String, Map<String, bool>> notificationPreferences;
 
-  /// Events customers can choose notifications for, with their labels.
-  static const notificationEvents = {
+  static const _customerEvents = {
     'ticket_reply': 'Replies to my support tickets',
     'booking_update': 'Updates to my appointment requests',
+  };
+
+  static const _requestEvents = {
+    'enquiry': 'New enquiries',
+    'booking': 'New appointment requests',
+    'ticket': 'Support ticket activity',
+  };
+
+  /// Events this user can choose notifications for, with their labels.
+  Map<String, String> get notificationEvents => switch (this) {
+    AppUser(canManageRequests: true) => _requestEvents,
+    AppUser(isStaff: true) => const {},
+    _ => _customerEvents,
   };
 
   bool wantsNotification(String event, String channel) => notificationPreferences[event]?[channel] ?? true;
@@ -41,6 +69,10 @@ class AppUser {
     name: asString(json['name']),
     email: asString(json['email']),
     emailVerified: asBool(json['email_verified']),
+    role: asString(json['role'], 'customer'),
+    roleLabel: asString(json['role_label'], 'Customer'),
+    canManageRequests: asBool(json['can_manage_requests']),
+    canManageContent: asBool(json['can_manage_content']),
     notificationPreferences: {
       for (final entry in asMap(json['notification_preferences']).entries)
         entry.key: {for (final channel in asMap(entry.value).entries) channel.key: asBool(channel.value, true)},
@@ -48,7 +80,20 @@ class AppUser {
   );
 }
 
-class AuthResult {
+/// What the server answers to a sign-in attempt.
+sealed class SignInResult {
+  const SignInResult();
+}
+
+/// The password is right, but staff must also enter a two-factor code.
+class TwoFactorRequired extends SignInResult {
+  const TwoFactorRequired({required this.authenticatorApp, required this.email});
+
+  final bool authenticatorApp;
+  final bool email;
+}
+
+class AuthResult extends SignInResult {
   const AuthResult({required this.token, required this.user});
   final String token;
   final AppUser user;
@@ -64,12 +109,23 @@ class AuthRepository {
   AuthRepository(this._api);
   final ApiClient _api;
 
-  Future<AuthResult> login({required String email, required String password}) async {
+  /// Staff get [TwoFactorRequired] until they also send a [code].
+  Future<SignInResult> login({required String email, required String password, String? code}) async {
     final json = await _api.post(
       'auth/login',
-      data: {'email': email.trim(), 'password': password, 'device_name': platformDeviceName()},
+      data: {'email': email.trim(), 'password': password, 'device_name': platformDeviceName(), 'code': ?code},
     );
+    final twoFactor = asMapOrNull(json['two_factor']);
+    if (twoFactor != null) {
+      final methods = asStringList(twoFactor['methods']);
+      return TwoFactorRequired(authenticatorApp: methods.contains('app'), email: methods.contains('email'));
+    }
     return AuthResult.fromJson(json);
+  }
+
+  Future<String> emailTwoFactorCode({required String email, required String password}) async {
+    final json = await _api.post('auth/two-factor-code', data: {'email': email.trim(), 'password': password});
+    return asStringOrNull(json['message']) ?? 'A sign-in code has been sent to your email address.';
   }
 
   Future<AuthResult> register({
@@ -138,9 +194,16 @@ class AuthController extends AsyncNotifier<AppUser?> {
     return ref.read(authRepositoryProvider).currentUser();
   }
 
-  Future<void> signIn({required String email, required String password}) async {
-    final result = await ref.read(authRepositoryProvider).login(email: email, password: password);
-    await ref.read(authTokenProvider.notifier).set(result.token);
+  /// Returns the second step when a two-factor code is needed, or null once signed in.
+  Future<TwoFactorRequired?> signIn({required String email, required String password, String? code}) async {
+    final result = await ref.read(authRepositoryProvider).login(email: email, password: password, code: code);
+    switch (result) {
+      case TwoFactorRequired():
+        return result;
+      case AuthResult(:final token):
+        await ref.read(authTokenProvider.notifier).set(token);
+        return null;
+    }
   }
 
   Future<void> register({

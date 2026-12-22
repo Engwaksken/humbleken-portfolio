@@ -113,17 +113,6 @@ class UserRoleTest extends TestCase
         $this->assertFalse(TicketReply::findOrFail($reply->id)->isFromStaff());
     }
 
-    public function test_limited_staff_cannot_get_a_password_only_mobile_token(): void
-    {
-        foreach ([UserRole::Editor, UserRole::Support] as $role) {
-            $this->postJson('/api/v1/auth/login', [
-                'email' => $this->user($role)->email,
-                'password' => 'password',
-                'device_name' => 'Phone',
-            ])->assertUnprocessable();
-        }
-    }
-
     public function test_migration_keeps_existing_administrators_in_both_directions(): void
     {
         $admin = $this->user(UserRole::Administrator);

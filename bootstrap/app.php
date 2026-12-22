@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureStaffToken;
 use App\Http\Middleware\ForceJsonResponse;
 use App\Http\Middleware\PublicMaintenanceMode;
 use App\Http\Middleware\RedirectToCanonicalHost;
@@ -23,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Web pages only: redirecting API calls would drop the mobile app's sign-in token.
         $middleware->web(append: [PublicMaintenanceMode::class], prepend: [RedirectToCanonicalHost::class]);
         $middleware->api(prepend: [ForceJsonResponse::class]);
+        $middleware->alias(['staff' => EnsureStaffToken::class]);
     })
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->call(fn () => Backups::create())

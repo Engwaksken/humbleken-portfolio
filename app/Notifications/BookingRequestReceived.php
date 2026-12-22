@@ -30,6 +30,11 @@ class BookingRequestReceived extends AdminAlert
         return BookingRequestResource::getRecordUrl($this->bookingRequest);
     }
 
+    public function appRoute(): string
+    {
+        return "/staff/bookings/{$this->bookingRequest->id}";
+    }
+
     public function icon(): string
     {
         return 'heroicon-o-calendar-days';

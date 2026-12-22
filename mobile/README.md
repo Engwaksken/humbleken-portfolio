@@ -75,6 +75,22 @@ flutter build web
     `features.projects` or `features.articles` is false.
   - The drawer also links to Approach, Booking, Contact and the AI assistant (shown only when
     `features.chatbot` is true).
+- **Roles:** the app follows the role the server returns with the user.
+
+  | Role | Tabs | Can do |
+  | --- | --- | --- |
+  | Visitor, Customer | Home, Services, Work, Articles, Account | Browse the site; customers also open tickets |
+  | Support | Overview, Requests, Tickets, Account | Enquiries, appointment requests, tickets and internal notes |
+  | Editor | Overview, Content, Account | Preview, publish and unpublish articles and projects |
+  | Administrator | Overview, Requests, Tickets, Content, Account | Both of the above |
+
+  - Staff sign in with their password and a two-factor code: authenticator app, recovery code or
+    email. They sign in again after 7 days.
+  - Staff can still browse the site from the menu. Writing content, settings, users and backups
+    stay in the web admin panel.
+  - `roleRedirect` in `app_router.dart` keeps people out of screens their role cannot use. The
+    server checks the role again on every request.
+  - Deploy the website before releasing an app version that needs new API endpoints.
 - **Home:** renders hero, services, why, projects and CTA in order, and skips disabled sections.
   - Hero aside: either an image (its `image_alt` is the screen-reader label) or a numbered-steps
     card that links to Contact.

@@ -73,7 +73,8 @@ Browser push needs HTTPS (or localhost) and the `minishlink/web-push` package:
 
 A Flutter companion app lives in [`mobile/`](mobile/README.md). It uses the versioned JSON API
 documented in [`docs/API.md`](docs/API.md) for public content, enquiries, bookings, customer
-sign-in and support tickets.
+sign-in and support tickets. Staff can sign in too, with two-factor authentication, to handle
+requests and publish content according to their role.
 
 ## Tests
 

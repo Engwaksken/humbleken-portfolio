@@ -12,8 +12,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
 /**
- * An alert for administrators, delivered by email, the admin dashboard bell and
- * browser push, following each administrator's notification settings.
+ * An alert for staff who handle requests, delivered by email, the admin dashboard bell,
+ * browser push and the mobile app, following each person's notification settings.
  */
 abstract class AdminAlert extends Notification implements ShouldQueue
 {
@@ -29,6 +29,9 @@ abstract class AdminAlert extends Notification implements ShouldQueue
 
     abstract public function url(): string;
 
+    /** Screen the mobile app opens when the phone notification is tapped. */
+    abstract public function appRoute(): string;
+
     public function icon(): string
     {
         return 'heroicon-o-bell';
@@ -43,7 +46,7 @@ abstract class AdminAlert extends Notification implements ShouldQueue
             return ['mail'];
         }
 
-        return NotificationPreferences::channels($notifiable, $this->event());
+        return NotificationPreferences::channels($notifiable, $this->event(), array_keys(NotificationPreferences::ADMIN_CHANNELS));
     }
 
     /**
@@ -64,6 +67,20 @@ abstract class AdminAlert extends Notification implements ShouldQueue
                     ->markAsRead(),
             ])
             ->getDatabaseMessage();
+    }
+
+    /**
+     * Phone notification. It names nobody, because it can show on a locked screen.
+     *
+     * @return array{title: string, body: string, data: array<string, string>}
+     */
+    public function toFcm(object $notifiable): array
+    {
+        return [
+            'title' => $this->title(),
+            'body' => 'Tap to open it in the app.',
+            'data' => ['route' => $this->appRoute()],
+        ];
     }
 
     /**

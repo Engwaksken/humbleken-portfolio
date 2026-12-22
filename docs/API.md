@@ -65,7 +65,7 @@ absolute URLs or `null`. Timestamps are ISO 8601 strings.
     "eyebrow": "...", "title": "...", "intro": "...",
     "primary_label": "Explore services", "secondary_label": "Book a consultation",
     "aside": "card",                       // "card" | "image" | "none"
-    "image_url": null, "image_alt": "",
+    "image_url": null, "image_alt": "", "video_url": null,
     "card": {"eyebrow": "...", "text": "...", "steps": ["...", "..."], "link_label": "Send an enquiry"}
   },
   "services": {"enabled": true, "eyebrow": "What we do", "heading": "Services", "link_label": "All services", "items": [ServiceSummary]},
@@ -87,7 +87,7 @@ absolute URLs or `null`. Timestamps are ISO 8601 strings.
 {"data": {
   "key": "approach",
   "eyebrow": "Approach", "title": "...", "intro": "...",
-  "image_url": null, "image_alt": "",
+  "image_url": null, "image_alt": "", "video_url": null,
   "body": "Optional extra text, plain text with line breaks",
   "steps": [{"title": "Optional", "text": "...", "image_url": null}],
   "gallery": [{"image_url": "https://...", "caption": "..."}]

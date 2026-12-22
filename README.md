@@ -42,6 +42,9 @@ pages (Services, Approach, Booking, Contact):
 
 - **Home sections:** hero, getting-started card or hero image, services, "why work with us",
   recent work, and the call to action. Each can be shown or hidden.
+- **Background video:** each of these pages can play a short, silent MP4 or WebM video behind its
+  header text (10 MB at most, or less if PHP's `upload_max_filesize` is lower). Visitors get a
+  pause button, and it does not play for people who prefer reduced motion or data saving.
 - **Other pages:** a header image, steps with images, extra text, and a picture gallery.
 
 Uploaded images are resized to at most 2000 px and compressed to WebP. They are served from

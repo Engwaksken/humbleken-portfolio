@@ -16,7 +16,7 @@ class PageContent
 {
     public const PAGES = ['home', 'services', 'approach', 'booking', 'contact'];
 
-    /** Directory on the public disk that holds page images. */
+    /** Directory on the public disk that holds page images and header videos. */
     public const MEDIA_DIRECTORY = 'page-media';
 
     /** Font Awesome icons offered for the "Why work with us" items (the mobile app maps the same names). */
@@ -62,7 +62,7 @@ class PageContent
      */
     public static function defaults(string $page): array
     {
-        $common = ['intro_lines' => static::INTRO_LINES, 'image' => null, 'image_alt' => '', 'body' => '', 'gallery' => []];
+        $common = ['intro_lines' => static::INTRO_LINES, 'image' => null, 'image_alt' => '', 'video' => null, 'body' => '', 'gallery' => []];
 
         return match ($page) {
             'home' => [
@@ -76,6 +76,7 @@ class PageContent
                 'hero_image' => null,
                 'hero_image_alt' => '',
                 'hero_image_position' => 'right',
+                'hero_video' => null,
                 'card_eyebrow' => 'Start with the challenge',
                 'card_text' => 'Describe the issue or objective. I will help clarify the requirements and find a suitable path forward.',
                 'card_steps' => [
@@ -204,6 +205,7 @@ class PageContent
             'intro_lines' => static::introLines($raw['intro_lines']),
             'image_url' => static::mediaUrl($raw['image']),
             'image_alt' => (string) $raw['image_alt'],
+            'video_url' => static::mediaUrl($raw['video']),
             'body' => (string) $raw['body'],
             'steps' => [],
             'gallery' => collect($raw['gallery'])
@@ -232,7 +234,7 @@ class PageContent
     }
 
     /**
-     * Public URL of a stored page image, or null when unset or missing.
+     * Public URL of a stored page image or video, or null when unset or missing.
      */
     public static function mediaUrl(mixed $path): ?string
     {
@@ -249,11 +251,11 @@ class PageContent
 
     public static function isMediaPath(string $path): bool
     {
-        return (bool) preg_match('#^'.static::MEDIA_DIRECTORY.'/[A-Za-z0-9_-]+\.(webp|png|jpe?g|gif)$#', $path);
+        return (bool) preg_match('#^'.static::MEDIA_DIRECTORY.'/[A-Za-z0-9_-]+\.(webp|png|jpe?g|gif|mp4|webm)$#', $path);
     }
 
     /**
-     * Every page image currently referenced by saved page content.
+     * Every page image and video currently referenced by saved page content.
      *
      * @return list<string>
      */
@@ -267,7 +269,7 @@ class PageContent
     }
 
     /**
-     * Delete page images that no saved page refers to any more.
+     * Delete page images and videos that no saved page refers to any more.
      */
     public static function pruneUnusedMedia(): void
     {
@@ -319,6 +321,8 @@ class PageContent
                 'image_url' => $heroImage,
                 'image_alt' => (string) $raw['hero_image_alt'],
                 'image_position' => array_key_exists($raw['hero_image_position'], static::HERO_IMAGE_POSITIONS) ? $raw['hero_image_position'] : 'right',
+                // Plays behind the text; the hero image is then only shown until it starts.
+                'video_url' => static::mediaUrl($raw['hero_video']),
                 'card' => [
                     'eyebrow' => $raw['card_eyebrow'],
                     'text' => $raw['card_text'],

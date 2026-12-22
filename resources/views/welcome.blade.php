@@ -2,8 +2,10 @@
     ['hero' => $hero, 'services' => $servicesSection, 'why' => $why, 'projects' => $projectsSection, 'cta' => $cta] = $page;
     $showProjects = $projectsSection['enabled'] && $featuredProjects->isNotEmpty();
     $heroHasImage = $hero['aside'] === 'image';
+    $heroVideo = $hero['video_url'];
     // The image either sits in a column (left or right of the text) or fills the hero behind it.
-    $heroBackground = $heroHasImage && $hero['image_position'] === 'background';
+    // With a video it is always behind, as the still shown until the video starts.
+    $heroBackground = $heroVideo || ($heroHasImage && $hero['image_position'] === 'background');
     $heroImageSide = $heroHasImage && ! $heroBackground ? $hero['image_position'] : null;
     $heroHasAside = $heroImageSide !== null || $hero['aside'] === 'card';
 @endphp
@@ -19,7 +21,12 @@
         'hero-on-image bg-secondary text-white' => $heroBackground,
     ])>
         @if ($heroBackground)
-            <img src="{{ $hero['image_url'] }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover" fetchpriority="high">
+            @if ($heroHasImage)
+                <img src="{{ $hero['image_url'] }}" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover" fetchpriority="high">
+            @endif
+            @if ($heroVideo)
+                <x-hero-video :src="$heroVideo" />
+            @endif
             {{-- Darkens the photo so the text keeps a readable contrast whatever the image. --}}
             <div class="absolute inset-0 -z-10 bg-gradient-to-r from-secondary/95 via-secondary/80 to-secondary/50" aria-hidden="true"></div>
         @endif

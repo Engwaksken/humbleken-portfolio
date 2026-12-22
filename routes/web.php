@@ -31,7 +31,7 @@ Route::get('/site-assets/{key}', [PublicMediaController::class, 'branding'])
     ->whereIn('key', Settings::BRANDING_FILES)
     ->name('site-assets.show');
 Route::get('/media/pages/{file}', [PublicMediaController::class, 'page'])
-    ->where('file', '[A-Za-z0-9_-]+\.(webp|png|jpe?g|gif)')
+    ->where('file', '[A-Za-z0-9_-]+\.(webp|png|jpe?g|gif|mp4|webm)')
     ->name('page-media.show');
 Route::get('/media/articles/{record}', [PublicMediaController::class, 'article'])
     ->whereNumber('record')

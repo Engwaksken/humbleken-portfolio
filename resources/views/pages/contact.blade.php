@@ -3,7 +3,7 @@
     $iconBox = 'w-6 shrink-0 pt-2.5 text-center text-lg text-brand';
 @endphp
 <x-layouts.site :title="$page['title'].' | '.$brandName" :description="$page['intro']">
-    <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :intro="$page['intro']" :intro-lines="$page['intro_lines']" :image="$page['image_url']" :image-alt="$page['image_alt']" />
+    <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :intro="$page['intro']" :intro-lines="$page['intro_lines']" :image="$page['image_url']" :image-alt="$page['image_alt']" :video="$page['video_url']" />
 
     <section class="container-site section">
         <div class="grid gap-layout lg:grid-cols-12">

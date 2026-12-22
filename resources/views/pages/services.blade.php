@@ -16,7 +16,7 @@
     }
 @endphp
 <x-layouts.site :title="$page['title'].' | '.$brandName" :description="$page['intro']">
-    <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :intro="$page['intro']" :intro-lines="$page['intro_lines']" :image="$page['image_url']" :image-alt="$page['image_alt']">
+    <x-page-hero :eyebrow="$page['eyebrow']" :title="$page['title']" :intro="$page['intro']" :intro-lines="$page['intro_lines']" :image="$page['image_url']" :image-alt="$page['image_alt']" :video="$page['video_url']">
         <a class="btn-primary mt-6" href="{{ route('booking') }}">Request a consultation <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></a>
     </x-page-hero>
 

@@ -66,6 +66,7 @@ class TicketReply {
     required this.id,
     required this.body,
     required this.fromStaff,
+    this.isInternal = false,
     required this.authorName,
     this.createdAt,
     this.attachments = const [],
@@ -74,6 +75,9 @@ class TicketReply {
   final int id;
   final String body;
   final bool fromStaff;
+
+  /// A note between staff. The server only sends these to staff.
+  final bool isInternal;
   final String authorName;
   final DateTime? createdAt;
   final List<TicketAttachment> attachments;
@@ -82,6 +86,7 @@ class TicketReply {
     id: asInt(json['id']),
     body: asString(json['body']),
     fromStaff: asBool(json['from_staff']),
+    isInternal: asBool(json['is_internal']),
     authorName: asString(json['author_name']),
     createdAt: asDateTime(json['created_at']),
     attachments: asList(json['attachments'], TicketAttachment.fromJson),

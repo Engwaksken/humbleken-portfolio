@@ -208,13 +208,13 @@ class NotificationsAndPaymentsTest extends TestCase
         $admin = User::factory()->create(['role' => 'administrator']);
         $enquiry = Enquiry::factory()->create();
 
-        $this->assertSame(['mail', 'database', WebPushChannel::class], (new EnquiryReceived($enquiry))->via($admin));
+        $this->assertSame(['mail', 'database', WebPushChannel::class, FcmChannel::class], (new EnquiryReceived($enquiry))->via($admin));
     }
 
     public function test_admin_alert_channels_follow_preferences(): void
     {
         $admin = User::factory()->create(['role' => 'administrator']);
-        $admin->notification_preferences = ['enquiry' => ['mail' => false, 'database' => true, 'push' => false]];
+        $admin->notification_preferences = ['enquiry' => ['mail' => false, 'database' => true, 'push' => false, 'app' => false]];
         $admin->save();
 
         $this->assertSame(['database'], (new EnquiryReceived(Enquiry::factory()->create()))->via($admin->fresh()));

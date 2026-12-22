@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils/links.dart';
 
@@ -12,22 +12,28 @@ class MarkdownView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return MarkdownBody(
-      data: data,
-      styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-        p: theme.textTheme.bodyLarge,
-        code: theme.textTheme.bodyMedium?.copyWith(
-          fontFamily: 'monospace',
-          backgroundColor: theme.colorScheme.surfaceContainerHighest,
+    // flutter_markdown_plus still reads the theme from the old Material library. Flutter marks
+    // the bridge as deprecated because it is temporary: remove it once the package has moved.
+    // ignore: deprecated_member_use
+    return MaterialUiCompatibilityBridge(
+      child: MarkdownBody(
+        data: data,
+        // Anything not set here comes from the bridged app theme.
+        styleSheet: MarkdownStyleSheet(
+          p: theme.textTheme.bodyLarge,
+          code: theme.textTheme.bodyMedium?.copyWith(
+            fontFamily: 'monospace',
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+          ),
+          codeblockDecoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(8),
+          ),
         ),
-        codeblockDecoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(8),
-        ),
+        onTapLink: (text, href, title) {
+          if (href != null) openExternalUrl(context, href);
+        },
       ),
-      onTapLink: (text, href, title) {
-        if (href != null) openExternalUrl(context, href);
-      },
     );
   }
 }

@@ -53,6 +53,9 @@ return [
     // Mobile app tokens expire after 30 days by default; customers then sign in again.
     'expiration' => env('SANCTUM_TOKEN_EXPIRATION', 60 * 24 * 30),
 
+    // Staff tokens open customer data, so they expire sooner: after 7 days.
+    'staff_expiration' => env('SANCTUM_STAFF_TOKEN_EXPIRATION', 60 * 24 * 7),
+
     /*
     |--------------------------------------------------------------------------
     | Token Prefix

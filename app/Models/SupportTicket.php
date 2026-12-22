@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TicketStatus;
+use App\Notifications\TicketAnswered;
 use Database\Factories\SupportTicketFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -85,6 +86,20 @@ class SupportTicket extends Model
             $this->status = $author->is($this->user) ? TicketStatus::Open : TicketStatus::Answered;
             $this->last_activity_at = now();
             $this->save();
+        }
+
+        return $reply;
+    }
+
+    /**
+     * Reply as staff and tell the customer, unless it is an internal note.
+     */
+    public function replyAsStaff(User $author, string $body, bool $internal): TicketReply
+    {
+        $reply = $this->addReply($author, $body, internal: $internal);
+
+        if (! $internal) {
+            $this->user->notify(new TicketAnswered($this));
         }
 
         return $reply;

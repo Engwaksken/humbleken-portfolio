@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\DeviceController;
+use App\Http\Controllers\Api\V1\Staff;
 use App\Http\Controllers\Api\V1\SubmissionController;
 use App\Http\Controllers\Api\V1\SupportTicketController;
 use App\Http\Controllers\ChatbotController;
@@ -37,10 +38,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('/booking-requests', [SubmissionController::class, 'booking'])->middleware('throttle:enquiries')->name('booking-requests.store');
     Route::post('/chatbot/messages', [ChatbotController::class, 'store'])->middleware('throttle:chatbot')->name('chatbot.messages');
 
-    // Customer authentication.
+    // Sign-in. Staff also need a two-factor code.
     Route::middleware('throttle:api-auth')->prefix('auth')->name('auth.')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register'])->name('register');
         Route::post('/login', [AuthController::class, 'login'])->name('login');
+        Route::post('/two-factor-code', [AuthController::class, 'emailTwoFactorCode'])->name('two-factor-code');
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot-password');
     });
 
@@ -72,6 +74,24 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             Route::middleware('throttle:tickets')->group(function (): void {
                 Route::post('/', [SupportTicketController::class, 'store'])->name('store');
                 Route::post('/{ticket}/replies', [SupportTicketController::class, 'reply'])->whereNumber('ticket')->name('reply');
+            });
+        });
+
+        // Staff area of the app. The role is checked on every request.
+        Route::prefix('staff')->name('staff.')->middleware(['staff', 'throttle:api-content'])->group(function (): void {
+            Route::get('/overview', Staff\OverviewController::class)->name('overview');
+
+            Route::middleware('staff:requests')->group(function (): void {
+                Route::apiResource('enquiries', Staff\EnquiryController::class)->only(['index', 'show', 'update'])->whereNumber('enquiry');
+                Route::apiResource('bookings', Staff\BookingController::class)->only(['index', 'show', 'update'])->whereNumber('booking');
+                Route::apiResource('tickets', Staff\TicketController::class)->only(['index', 'show', 'update'])->whereNumber('ticket');
+                Route::post('/tickets/{ticket}/replies', [Staff\TicketController::class, 'reply'])->whereNumber('ticket')->name('tickets.reply');
+            });
+
+            Route::middleware('staff:content')->where(['type' => 'articles|projects', 'id' => '[0-9]+'])->group(function (): void {
+                Route::get('/{type}', [Staff\ContentController::class, 'index'])->name('content.index');
+                Route::get('/{type}/{id}', [Staff\ContentController::class, 'show'])->name('content.show');
+                Route::put('/{type}/{id}', [Staff\ContentController::class, 'update'])->name('content.update');
             });
         });
     });

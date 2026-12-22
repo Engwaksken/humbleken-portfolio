@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/staff/data/staff_repository.dart';
 import '../router/app_router.dart';
 import 'push_messaging.dart';
 import 'push_registrar.dart';
@@ -25,9 +26,13 @@ class PushListener extends ConsumerStatefulWidget {
 class _PushListenerState extends ConsumerState<PushListener> {
   final _subscriptions = <StreamSubscription<PushMessage>>[];
 
+  /// Staff see current counts when they come back to the app.
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(staffOverviewProvider));
     final push = ref.read(pushMessagingProvider);
     _subscriptions
       ..add(push.onOpened.listen(_open))
@@ -41,6 +46,7 @@ class _PushListenerState extends ConsumerState<PushListener> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -55,6 +61,7 @@ class _PushListenerState extends ConsumerState<PushListener> {
   }
 
   void _showInApp(PushMessage message) {
+    if (message.route?.startsWith('/staff/') ?? false) refreshStaffLists(ref);
     final text = [message.title, message.body].whereType<String>().join(': ');
     if (text.isEmpty) return;
     rootMessengerKey.currentState?.showSnackBar(

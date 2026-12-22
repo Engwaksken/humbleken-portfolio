@@ -30,6 +30,11 @@ class EnquiryReceived extends AdminAlert
         return EnquiryResource::getRecordUrl($this->enquiry);
     }
 
+    public function appRoute(): string
+    {
+        return "/staff/enquiries/{$this->enquiry->id}";
+    }
+
     public function icon(): string
     {
         return 'heroicon-o-envelope';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_exception.dart';
@@ -84,24 +84,35 @@ class _TicketThread extends ConsumerWidget {
   }
 }
 
-/// One message in the thread: staff replies on the left in the secondary
-/// colour, the customer's own on the right in the primary colour.
+/// One message in the thread: staff in the secondary colour, the customer in
+/// the primary colour. The reader's own side is on the right, so [staffView]
+/// swaps sides, names the customer and marks internal notes.
 class ReplyBubble extends StatelessWidget {
-  const ReplyBubble({super.key, required this.reply});
+  const ReplyBubble({super.key, required this.reply, this.staffView = false});
 
   final TicketReply reply;
+  final bool staffView;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final staff = reply.fromStaff;
-    final bg = staff ? scheme.secondaryContainer : scheme.primaryContainer;
-    final fg = staff ? scheme.onSecondaryContainer : scheme.onPrimaryContainer;
-    final author = staff ? (reply.authorName.isEmpty ? 'Support' : reply.authorName) : 'You';
+    final (bg, fg) = reply.isInternal
+        ? (scheme.tertiaryContainer, scheme.onTertiaryContainer)
+        : staff
+        ? (scheme.secondaryContainer, scheme.onSecondaryContainer)
+        : (scheme.primaryContainer, scheme.onPrimaryContainer);
+    final name = reply.authorName.isEmpty ? (staff ? 'Support' : 'Customer') : reply.authorName;
+    final author = reply.isInternal
+        ? '$name (internal note)'
+        : staff || staffView
+        ? name
+        : 'You';
+    final onLeft = staff != staffView;
 
     return Align(
-      alignment: staff ? Alignment.centerLeft : Alignment.centerRight,
+      alignment: onLeft ? Alignment.centerLeft : Alignment.centerRight,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
         child: MergeSemantics(
@@ -112,8 +123,8 @@ class ReplyBubble extends StatelessWidget {
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(16),
                 topRight: const Radius.circular(16),
-                bottomLeft: Radius.circular(staff ? 4 : 16),
-                bottomRight: Radius.circular(staff ? 16 : 4),
+                bottomLeft: Radius.circular(onLeft ? 4 : 16),
+                bottomRight: Radius.circular(onLeft ? 16 : 4),
               ),
             ),
             child: Column(
@@ -123,7 +134,15 @@ class ReplyBubble extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     ExcludeSemantics(
-                      child: Icon(staff ? Icons.support_agent : Icons.person_outline, size: 18, color: fg),
+                      child: Icon(
+                        reply.isInternal
+                            ? Icons.lock_outline
+                            : staff
+                            ? Icons.support_agent
+                            : Icons.person_outline,
+                        size: 18,
+                        color: fg,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Flexible(

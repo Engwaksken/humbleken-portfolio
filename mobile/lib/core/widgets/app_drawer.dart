@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/data/auth_repository.dart';
 import '../../features/site/data/site_repository.dart';
 import '../config/app_config.dart';
 import '../router/routes.dart';
@@ -16,11 +17,13 @@ class AppDrawer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final site = ref.watch(siteConfigProvider);
+    final user = ref.watch(authControllerProvider).value;
     final theme = Theme.of(context);
     final location = GoRouterState.of(context).uri.path;
 
     Widget item(IconData icon, String label, String path, {bool tab = false}) {
-      final selected = location == path || location.startsWith('$path/');
+      // The overview's path is the start of every other staff path.
+      final selected = location == path || (path != Routes.staff && location.startsWith('$path/'));
       return ListTile(
         leading: Icon(icon),
         title: Text(label),
@@ -75,6 +78,19 @@ class AppDrawer extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Column(
               children: [
+                if (user != null && user.isStaff) ...[
+                  item(Icons.dashboard_outlined, 'Overview', Routes.staff, tab: true),
+                  if (user.canManageRequests) ...[
+                    item(Icons.mail_outline, 'Enquiries', Routes.staffEnquiries, tab: true),
+                    item(Icons.event_outlined, 'Appointments', Routes.staffBookings, tab: true),
+                    item(Icons.forum_outlined, 'Tickets', Routes.staffTickets, tab: true),
+                  ],
+                  if (user.canManageContent) ...[
+                    item(Icons.edit_note_outlined, 'Manage articles', Routes.staffArticles, tab: true),
+                    item(Icons.edit_note_outlined, 'Manage projects', Routes.staffProjects, tab: true),
+                  ],
+                  const Divider(),
+                ],
                 item(Icons.home_outlined, 'Home', Routes.home, tab: true),
                 item(Icons.design_services_outlined, 'Services', Routes.services, tab: true),
                 if (site.features.projects) item(Icons.work_outline, 'Work', Routes.work, tab: true),

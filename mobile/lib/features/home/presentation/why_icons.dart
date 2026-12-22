@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Material equivalents of the Font Awesome names in
 /// `App\Support\PageContent::ICONS` (see docs/API.md).

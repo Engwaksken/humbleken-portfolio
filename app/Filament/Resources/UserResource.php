@@ -128,11 +128,6 @@ class UserResource extends Resource
 
         $user->save();
 
-        if ($promoted) {
-            // Mobile app tokens need only a password; staff must use two-factor sign-in.
-            $user->tokens()->delete();
-        }
-
         return $user;
     }
 

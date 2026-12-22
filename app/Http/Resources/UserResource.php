@@ -20,10 +20,15 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'email_verified' => $this->hasVerifiedEmail(),
-            'notification_preferences' => NotificationPreferences::state(
+            'role' => $this->role->value,
+            'role_label' => $this->role->getLabel(),
+            'can_manage_requests' => $this->canManageRequests(),
+            'can_manage_content' => $this->canManageContent(),
+            // Cast so that editors, who have no alerts, get {} rather than [].
+            'notification_preferences' => (object) NotificationPreferences::state(
                 $this->resource,
-                NotificationPreferences::CUSTOMER_EVENTS,
-                NotificationPreferences::CUSTOMER_CHANNELS,
+                NotificationPreferences::appEvents($this->resource),
+                NotificationPreferences::APP_CHANNELS,
             ),
         ];
     }

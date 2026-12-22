@@ -7,7 +7,6 @@ use App\Filament\Resources\SupportTicketResource\Pages;
 use App\Filament\Support\IconActions;
 use App\Models\SupportTicket;
 use App\Models\TicketReply;
-use App\Notifications\TicketAnswered;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
@@ -123,11 +122,7 @@ class SupportTicketResource extends Resource
                     ->label('Internal note (not shown to the customer)'),
             ])
             ->action(function (array $data, SupportTicket $record): void {
-                $record->addReply(auth()->user(), $data['body'], internal: (bool) $data['is_internal']);
-
-                if (! $data['is_internal']) {
-                    $record->user->notify(new TicketAnswered($record));
-                }
+                $record->replyAsStaff(auth()->user(), $data['body'], internal: (bool) $data['is_internal']);
             })
             ->successNotificationTitle('Reply added');
     }

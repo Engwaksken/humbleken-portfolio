@@ -13,7 +13,7 @@ Planning baseline, not a security certification. Current scaffolding includes an
 ## Implemented controls (as of 2026-10-29)
 Covered by automated tests; not a substitute for an independent review or penetration test.
 
-- **Admin access:** panel limited to `is_admin` users, which only the console command can create; authenticator-app two-factor required, with encrypted secrets and recovery codes.
+- **Admin access:** panel limited to `is_admin` users, which only the console command or another administrator (Configuration, Users) can create; administrators cannot remove their own access; authenticator-app two-factor required, with encrypted secrets and recovery codes.
 - **Customer isolation:** ticket pages look records up through the signed-in owner (others get 404); internal staff notes never reach customers; owner and status are never mass-assignable from requests.
 - **Accounts:** email verification required; login 5/min per email+IP; registration 10/hour per IP; password reset gives the same answer for unknown emails.
 - **Public forms:** validation, CSRF, per-IP rate limits, enquiry honeypot.

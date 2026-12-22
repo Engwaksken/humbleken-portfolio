@@ -9,13 +9,15 @@
     'imageAlt' => '',
     // right, left or background. Anything else (or no image) gives a text-only header.
     'imagePosition' => 'right',
+    // Plays behind the text. The image, if any, is then the still shown until it starts.
+    'video' => null,
     // With a background image: a taller header with the text at the bottom, so the image shows in full.
     'full' => false,
 ])
 @php
     $imagePosition = in_array($imagePosition, ['right', 'left', 'background'], true) ? $imagePosition : null;
-    $background = $image && $imagePosition === 'background';
-    $side = $image && in_array($imagePosition, ['right', 'left'], true);
+    $background = $video || ($image && $imagePosition === 'background');
+    $side = ! $video && $image && in_array($imagePosition, ['right', 'left'], true);
     $full = $background && $full;
 @endphp
 <section {{ $attributes->class([
@@ -25,7 +27,12 @@
     'hero-glow' => ! $background,
 ]) }}>
     @if ($background)
-        <img src="{{ $image }}" alt="{{ $imageAlt }}" class="absolute inset-0 -z-10 h-full w-full object-cover" fetchpriority="high">
+        @if ($image)
+            <img src="{{ $image }}" alt="{{ $video ? '' : $imageAlt }}" class="absolute inset-0 -z-10 h-full w-full object-cover" fetchpriority="high">
+        @endif
+        @if ($video)
+            <x-hero-video :src="$video" />
+        @endif
         {{-- Darkens the photo where the text sits so it stays readable whatever the image. --}}
         <div @class([
             'absolute inset-0 -z-10',

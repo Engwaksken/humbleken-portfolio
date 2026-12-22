@@ -29,6 +29,8 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Throwable;
 use UnitEnum;
@@ -52,6 +54,9 @@ class SitePages extends Page
 
     /** Longest side, in pixels, that uploaded page images are scaled down to. */
     private const MAX_IMAGE_DIMENSION = 2000;
+
+    /** Largest header video, in kilobytes. The server's own PHP upload limit may be lower. */
+    private const MAX_VIDEO_KILOBYTES = 10240;
 
     public ?array $data = [];
 
@@ -198,6 +203,7 @@ class SitePages extends Page
                         ->visible(fn (Get $get): bool => $get('home.hero_aside') === 'image'),
                     $this->altText('home.hero_image_alt')
                         ->visible(fn (Get $get): bool => $get('home.hero_aside') === 'image'),
+                    $this->videoUpload('home.hero_video', 'Background video (optional)'),
                     Section::make('Getting-started card')
                         ->visible(fn (Get $get): bool => $get('home.hero_aside') === 'card')
                         ->schema([
@@ -308,6 +314,7 @@ class SitePages extends Page
                     $this->introLinesInput("{$page}.intro_lines"),
                     $this->imageUpload("{$page}.image", 'Header image (optional)'),
                     $this->altText("{$page}.image_alt"),
+                    $this->videoUpload("{$page}.video", 'Background video (optional)'),
                 ]),
         ];
 
@@ -368,6 +375,29 @@ class SitePages extends Page
             ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, self::MAX_IMAGE_DIMENSION));
     }
 
+    private function videoUpload(string $name, string $label): FileUpload
+    {
+        $limit = static::maxVideoKilobytes();
+
+        return FileUpload::make($name)
+            ->label($label)
+            ->helperText('Plays silently on repeat behind the text, instead of the image. MP4 (H.264) or WebM up to '.round($limit / 1024, 1).' MB; 5 to 15 seconds works best. If this page has an image, it shows until the video starts and for visitors who prefer less motion or data.')
+            ->disk('public')
+            ->directory(PageContent::MEDIA_DIRECTORY)
+            ->visibility('public')
+            ->acceptedFileTypes(['video/mp4', 'video/webm'])
+            ->maxSize($limit)
+            ->fetchFileInformation(false)
+            ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file): ?array => static::storedImage($component, $file))
+            // Named from the checked file type, never from the name the browser sent.
+            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => Str::ulid().($file->getMimeType() === 'video/webm' ? '.webm' : '.mp4'));
+    }
+
+    private static function maxVideoKilobytes(): int
+    {
+        return min(self::MAX_VIDEO_KILOBYTES, intdiv((int) UploadedFile::getMaxFilesize(), 1024));
+    }
+
     private function altText(string $name): TextInput
     {
         return TextInput::make($name)
@@ -377,7 +407,7 @@ class SitePages extends Page
     }
 
     /**
-     * Preview saved images through the public media route, so the admin works without a storage symlink.
+     * Preview saved images and videos through the public media route, so the admin works without a storage symlink.
      *
      * @return array{name: string, size: int, type: string, url: string}|null
      */

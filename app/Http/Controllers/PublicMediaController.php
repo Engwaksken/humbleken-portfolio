@@ -8,6 +8,7 @@ use App\Models\Service;
 use App\Support\PageContent;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicMediaController extends Controller
@@ -47,10 +48,18 @@ class PublicMediaController extends Controller
         return $this->inlineFile($path);
     }
 
-    public function page(string $file): StreamedResponse
+    public function page(string $file): StreamedResponse|BinaryFileResponse
     {
         $path = PageContent::MEDIA_DIRECTORY.'/'.$file;
         abort_unless(PageContent::isMediaPath($path) && Storage::disk('public')->exists($path), 404);
+
+        if (preg_match('/\.(mp4|webm)$/', $path)) {
+            // Safari only plays video from a server that can send part of a file (range requests).
+            return response()->file(Storage::disk('public')->path($path), [
+                'Content-Type' => str_ends_with($path, '.webm') ? 'video/webm' : 'video/mp4',
+                'Cache-Control' => 'public, max-age=3600',
+            ]);
+        }
 
         return $this->inlineFile($path);
     }

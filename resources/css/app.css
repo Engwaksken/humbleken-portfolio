@@ -419,6 +419,14 @@ html.a11y-reduced-motion *::marker {
     background: rgb(255 255 255 / 0.16);
     color: #fff;
 }
+/* The getting-started card keeps its own colours on top of a background video. */
+.hero-on-image .card {
+    color: var(--color-ink);
+}
+.hero-on-image .card .eyebrow,
+.hero-on-image .card .link-arrow {
+    color: var(--color-brand-dark);
+}
 .hero-on-image .author-avatar {
     box-shadow: 0 0 0 2px rgb(255 255 255 / 0.6);
 }

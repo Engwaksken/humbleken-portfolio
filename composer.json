@@ -75,6 +75,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "audit": {
+            "ignore": {
+                "PKSA-fzw3-cjhk-3239": "openspout reader DoS. Filament 5.12 requires openspout ^4.23 and the fix needs PHP 8.4. The app does not read XLSX or ODS files. Remove once Filament supports a fixed version."
+            }
         }
     },
     "minimum-stability": "dev",

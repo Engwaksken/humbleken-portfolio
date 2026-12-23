@@ -12,6 +12,7 @@ class AppNetworkImage extends StatelessWidget {
     this.width,
     this.height,
     this.aspectRatio,
+    this.alignment = Alignment.center,
   });
 
   final String url;
@@ -23,12 +24,16 @@ class AppNetworkImage extends StatelessWidget {
   /// When set, the image is laid out in an [AspectRatio] box.
   final double? aspectRatio;
 
+  /// Which part stays visible when the image is cropped to fit.
+  final Alignment alignment;
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     Widget image = CachedNetworkImage(
       imageUrl: url,
       fit: fit,
+      alignment: alignment,
       width: width,
       height: height,
       fadeInDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 250),

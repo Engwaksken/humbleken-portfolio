@@ -1,13 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/links.dart';
 import '../../../core/widgets/app_network_image.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../contact/presentation/contact_actions.dart';
 import '../data/service_models.dart';
 import '../data/services_repository.dart';
 
@@ -21,6 +20,10 @@ class ServiceDetailScreen extends ConsumerWidget {
     final service = ref.watch(serviceDetailProvider(slug));
     return Scaffold(
       appBar: brandedAppBar(context),
+      bottomNavigationBar: switch (service.value) {
+        final value? => ServiceActionBar(serviceId: value.id, serviceName: value.name),
+        null => null,
+      },
       body: switch (service) {
         AsyncValue(:final value?) => _ServiceBody(service: value),
         AsyncValue(:final error?) => ErrorView(
@@ -82,13 +85,7 @@ class _ServiceBody extends StatelessWidget {
           Text(service.description!, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 28),
         ],
-        FilledButton.icon(
-          onPressed: () => context.push(Routes.bookingFor(service.id)),
-          icon: const Icon(Icons.event_available_rounded),
-          label: const Text('Request this service'),
-        ),
         if (service.videoEmbedUrl != null) ...[
-          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => openExternalUrl(context, watchUrlFromEmbed(service.videoEmbedUrl!)),
             icon: const Icon(Icons.play_circle_outline_rounded),

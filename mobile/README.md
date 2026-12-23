@@ -99,12 +99,16 @@ flutter build web
   - Why items: all 16 Font Awesome names map to Material icons, with a fallback icon.
 - **CMS pages** (`/pages/{key}`): eyebrow, title, intro, hero image, body, numbered steps, and a
   gallery that opens a full-screen, pinch-to-zoom viewer.
-  - The Services tab adds the catalogue grouped by category.
+  - The Services tab opens with a search box and category filters above the catalogue.
   - Approach uses the generic page screen.
   - Booking and Contact add their forms.
 - **Detail screens:** service (facts, "Request this service" opens Booking with the service
   preselected, video opens externally), project and article.
   - Project and article bodies render Markdown. Links open externally.
+- **Getting in touch:** `contact_actions.dart` holds the WhatsApp, call, message and booking buttons.
+  - They appear on Home, at the bottom of each service, and after articles and projects.
+  - Only the numbers set in the website admin are shown. Without them, the enquiry form is offered.
+  - WhatsApp opens with a message that names the service, article or project being viewed.
 - **Lists:** projects, articles and tickets.
   - Infinite scroll driven by `meta`, pull-to-refresh, and loading, empty and error states with
     retry.

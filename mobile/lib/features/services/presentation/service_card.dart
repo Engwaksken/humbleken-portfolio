@@ -7,6 +7,54 @@ import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/tappable_card.dart';
 import '../data/service_models.dart';
 
+/// Compact row for the Services list, so many services fit on a phone screen.
+class ServiceRow extends StatelessWidget {
+  const ServiceRow({super.key, required this.service});
+
+  final ServiceSummary service;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return TappableCard(
+      onTap: () => context.push(Routes.service(service.slug)),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            if (service.imageUrl != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AppNetworkImage(url: service.imageUrl!, width: 84, height: 84),
+              )
+            else
+              const IconBadge(icon: Icons.design_services_rounded, size: 56),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(service.name, style: theme.textTheme.titleMedium),
+                  if (service.summary != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      service.summary!,
+                      style: theme.textTheme.bodyMedium,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Image card for the home screen carousel.
 class ServiceCard extends StatelessWidget {
   const ServiceCard({super.key, required this.service, this.showCategory = true});
 

@@ -147,7 +147,7 @@ void main() {
     await tester.tap(find.text('Services').last);
     await tester.pumpAndSettle();
     expect(find.text('Page services'), findsOneWidget);
-    expect(find.text('Infrastructure'), findsOneWidget);
+    expect(find.text('Not sure what you need?'), findsOneWidget);
 
     await tester.ensureVisible(find.text('Network setup'));
     await tester.pumpAndSettle();

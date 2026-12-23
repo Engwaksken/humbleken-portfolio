@@ -21,6 +21,10 @@ class MarkdownView extends StatelessWidget {
         // Anything not set here comes from the bridged app theme.
         styleSheet: MarkdownStyleSheet(
           p: theme.textTheme.bodyLarge,
+          a: TextStyle(color: theme.colorScheme.primary, fontWeight: FontWeight.w600),
+          // Space above headings, so each section stands apart from the one before.
+          h2Padding: const EdgeInsets.only(top: 20),
+          h3Padding: const EdgeInsets.only(top: 12),
           code: theme.textTheme.bodyMedium?.copyWith(
             fontFamily: 'monospace',
             backgroundColor: theme.colorScheme.surfaceContainerHighest,

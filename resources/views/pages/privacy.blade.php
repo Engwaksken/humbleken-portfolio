@@ -2,7 +2,7 @@
     <x-page-hero eyebrow="Privacy" title="Privacy policy." :intro="$updatedAt ? 'Last updated '.\Illuminate\Support\Carbon::parse($updatedAt)->format('j F Y').'.' : null" />
 
     <section class="container-site section">
-        <article class="article-body mx-auto max-w-3xl">
+        <article class="markdown-body article-body mx-auto max-w-3xl">
             {!! $policy !!}
         </article>
     </section>

@@ -5,6 +5,7 @@ namespace App\Support;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
+use DOMText;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
@@ -23,53 +24,201 @@ class PrivacyPolicy
 
     private const DROP_HTML_TAGS = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math'];
 
+    /** Tags that start their own block when the policy is converted to Markdown. */
+    private const BLOCK_TAGS = [
+        'article', 'blockquote', 'dd', 'div', 'dl', 'dt', 'footer', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'header', 'hr', 'ol', 'p', 'pre', 'section', 'ul',
+    ];
+
+    /**
+     * Clean Markdown for the mobile app, whichever format the admin pasted. The app cannot
+     * render HTML, and indented HTML would otherwise show up there as code blocks.
+     */
     public static function markdown(): string
     {
-        $custom = trim((string) Settings::get('privacy_policy'));
-
-        return $custom !== '' ? $custom : static::default();
+        return static::blocksToMarkdown(static::document());
     }
 
     public static function html(): HtmlString
     {
-        $content = static::markdown();
+        $root = static::document();
+        $output = '';
+        foreach ($root->childNodes as $child) {
+            $output .= $root->ownerDocument->saveHTML($child);
+        }
+
+        return new HtmlString(trim($output));
+    }
+
+    /** The policy as sanitized, tidied HTML nodes inside one root element. */
+    private static function document(): DOMElement
+    {
+        $content = trim((string) Settings::get('privacy_policy')) ?: static::default();
 
         // Full HTML fragments should be parsed as HTML, not fed through Markdown's
         // block parser (which can escape semantic tags such as <article>/<section>).
         if (! preg_match('/^\s*<(?:article|html|main|div|section|header|footer|p|h[1-6]|ul|ol|blockquote)\b/i', $content)) {
+            // Headings pasted with leading spaces, or without a space after the #, still count.
+            $content = preg_replace('/^[ \t]*(#{1,6})[ \t]*(?=[^\s#])/m', '$1 ', $content);
             $content = Str::markdown($content, [
                 'html_input' => 'allow',
                 'allow_unsafe_links' => false,
             ]);
         }
 
-        return new HtmlString(static::sanitizeHtml($content));
+        $root = static::parse($content);
+        static::sanitizeChildren($root);
+        static::tidyText($root);
+        static::removeRepeatedTitle($root);
+
+        return $root;
     }
 
-    private static function sanitizeHtml(string $html): string
+    private static function parse(string $html): DOMElement
     {
         $previous = libxml_use_internal_errors(true);
         $document = new DOMDocument('1.0', 'UTF-8');
         $document->loadHTML(
-            '<!doctype html><html><body><div id="privacy-policy-root">'.$html.'</div></body></html>',
+            '<!doctype html><html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"></head><body><div id="privacy-policy-root">'.$html.'</div></body></html>',
             LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING
         );
         libxml_clear_errors();
         libxml_use_internal_errors($previous);
 
-        $root = $document->getElementById('privacy-policy-root');
-        if (! $root instanceof DOMElement) {
-            return '';
+        return $document->getElementById('privacy-policy-root') ?? $document->createElement('div');
+    }
+
+    /**
+     * Collapses indentation and removes emojis, long dashes and Markdown marks left in the text.
+     */
+    private static function tidyText(DOMNode $parent): void
+    {
+        foreach (iterator_to_array($parent->childNodes) as $child) {
+            if ($child instanceof DOMText) {
+                $text = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}\x{FE0F}\x{200B}\x{200D}\x{2060}\x{FEFF}]/u', '', $child->data);
+                $text = preg_replace('/(?<=\d)\s*[\x{2013}\x{2014}]\s*(?=\d)/u', '-', $text);
+                $text = preg_replace('/\s*[\x{2013}\x{2014}]\s*/u', ', ', $text);
+                $text = preg_replace('/[\s\x{00A0}]+/u', ' ', str_replace('**', '', $text));
+                if ($child->previousSibling === null) {
+                    $text = preg_replace('/^ ?#{1,6} /', '', $text);
+                }
+                if ($parent->nodeName === 'a') {
+                    $text = $child->previousSibling === null ? ltrim($text) : $text;
+                    $text = $child->nextSibling === null ? rtrim($text) : $text;
+                }
+                $child->data = $text;
+            } elseif ($child instanceof DOMElement && ! in_array($child->nodeName, ['pre', 'code'], true)) {
+                static::tidyText($child);
+            }
+        }
+    }
+
+    /**
+     * The page and the app already show the title and the date of the last change above the policy.
+     */
+    private static function removeRepeatedTitle(DOMElement $root): void
+    {
+        foreach (['h1', 'h2', 'p'] as $tag) {
+            foreach (iterator_to_array($root->getElementsByTagName($tag)) as $element) {
+                $text = trim($element->textContent);
+                $repeated = $tag === 'p'
+                    ? static::updatedAt() !== null && preg_match('/^last updated:?\s.{1,30}$/i', $text)
+                    : preg_match('/^privacy policy\.?$/i', $text);
+
+                if ($repeated) {
+                    $element->parentNode->removeChild($element);
+                }
+            }
+        }
+    }
+
+    private static function blocksToMarkdown(DOMNode $parent): string
+    {
+        $blocks = [];
+        $inline = '';
+        $flush = function () use (&$blocks, &$inline): void {
+            // A paragraph must not be mistaken for a list, heading or quote.
+            $text = preg_replace(['/^(\d+)([.)]\s)/', '/^([-+#>])/'], ['$1\\\\$2', '\\\\$1'], trim(preg_replace("/\n +/", "\n", $inline)));
+            if ($text !== '') {
+                $blocks[] = $text;
+            }
+            $inline = '';
+        };
+
+        foreach ($parent->childNodes as $child) {
+            if (! in_array($child->nodeName, self::BLOCK_TAGS, true)) {
+                $inline .= static::inlineToMarkdown($child);
+
+                continue;
+            }
+
+            $flush();
+            $blocks[] = match ($child->nodeName) {
+                'h1', 'h2', 'h3', 'h4', 'h5', 'h6' => str_repeat('#', (int) $child->nodeName[1]).' '.trim(static::inlineChildren($child)),
+                'ul', 'ol' => static::listToMarkdown($child),
+                'blockquote' => preg_replace('/^/m', '> ', static::blocksToMarkdown($child)),
+                'pre' => "```\n".trim($child->textContent, "\n")."\n```",
+                'hr' => '---',
+                default => static::blocksToMarkdown($child),
+            };
+        }
+        $flush();
+
+        return implode("\n\n", array_filter($blocks, fn (string $block): bool => trim($block) !== ''));
+    }
+
+    private static function listToMarkdown(DOMNode $list): string
+    {
+        $items = [];
+        foreach ($list->childNodes as $item) {
+            if ($item->nodeName !== 'li') {
+                continue;
+            }
+            $marker = $list->nodeName === 'ol' ? (count($items) + 1).'. ' : '- ';
+            $items[] = $marker.str_replace("\n", "\n".str_repeat(' ', strlen($marker)), static::blocksToMarkdown($item));
         }
 
-        static::sanitizeChildren($root);
+        return implode("\n", $items);
+    }
 
+    private static function inlineChildren(DOMNode $parent): string
+    {
         $output = '';
-        foreach ($root->childNodes as $child) {
-            $output .= $document->saveHTML($child);
+        foreach ($parent->childNodes as $child) {
+            $output .= static::inlineToMarkdown($child);
         }
 
         return $output;
+    }
+
+    private static function inlineToMarkdown(DOMNode $node): string
+    {
+        if ($node instanceof DOMText) {
+            return str_replace('<', '&lt;', preg_replace('/([\\\\`*_\[\]])/', '\\\\$1', $node->data));
+        }
+        if ($node->nodeName === 'br') {
+            return "  \n";
+        }
+        if ($node->nodeName === 'code') {
+            return '`'.$node->textContent.'`';
+        }
+
+        $text = static::inlineChildren($node);
+        if (trim($text) === '') {
+            return $text;
+        }
+
+        // Markdown marks must touch the words, so spaces inside the tag move outside it.
+        [$before, $after] = [str_starts_with($text, ' ') ? ' ' : '', str_ends_with($text, ' ') ? ' ' : ''];
+        $text = trim($text);
+
+        return $before.match ($node->nodeName) {
+            'strong', 'b' => "**{$text}**",
+            'em', 'i' => "*{$text}*",
+            'del' => "~~{$text}~~",
+            'a' => $node instanceof DOMElement && $node->hasAttribute('href') ? "[{$text}]({$node->getAttribute('href')})" : $text,
+            default => $text,
+        }.$after;
     }
 
     private static function sanitizeChildren(DOMNode $parent): void

@@ -70,11 +70,68 @@ HTML);
             ->assertOk()
             ->assertSee('<article class="privacy-policy">', false)
             ->assertSee('<section>', false)
-            ->assertSee('<h1>Privacy Policy</h1>', false)
+            ->assertDontSee('<h1>Privacy Policy</h1>', false)
             ->assertSee('href="mailto:privacy@example.com"', false)
             ->assertDontSee('onclick=', false)
             ->assertDontSee('javascript:', false)
             ->assertDontSee('<script>', false);
+    }
+
+    public function test_pasted_html_is_tidied_and_sent_to_the_app_as_clean_markdown(): void
+    {
+        Settings::set('privacy_policy_updated_at', '2026-11-15');
+        Settings::set('privacy_policy', <<<'HTML'
+<article>
+
+  <header>
+    <h1>Privacy Policy</h1>
+    <p><strong>Last updated:</strong> 14 November 2026</p>
+  </header>
+
+  <section>
+    <h2>1. Introduction ✨</h2>
+    <p>
+      Run by <strong>HumbleKen</strong> — visit
+      <a href="https://www.humbleken.com">
+        https://www.humbleken.com
+      </a>.
+    </p>
+    <h3>## 1.1 Café details</h3>
+    <ol>
+      <li>
+        <strong>Open:</strong>
+        the app.
+      </li>
+      <li>Sign in.</li>
+    </ol>
+  </section>
+</article>
+HTML);
+
+        $this->getJson('/api/v1/privacy-policy')->assertOk()->assertJsonPath('data.content', implode("\n\n", [
+            '## 1. Introduction',
+            'Run by **HumbleKen**, visit [https://www.humbleken.com](https://www.humbleken.com).',
+            '### 1.1 Café details',
+            "1. **Open:** the app.\n2. Sign in.",
+        ]));
+
+        $this->get('/privacy')
+            ->assertSee('Last updated 15 November 2026')
+            ->assertDontSee('14 November 2026')
+            ->assertSee('https://www.humbleken.com</a>.', false)
+            ->assertSee('1.1 Café details</h3>', false)
+            ->assertDontSee('## 1.1')
+            ->assertDontSee("\u{2014}")
+            ->assertDontSee("\u{2728}");
+    }
+
+    public function test_markdown_headings_without_spacing_do_not_show_hash_marks(): void
+    {
+        Settings::set('privacy_policy', "##First\n\nText.\n\n    ### Second\n\n- One\n- Two");
+
+        $this->get('/privacy')->assertSee('<h2>First</h2>', false)->assertSee('<h3>Second</h3>', false);
+        $this->getJson('/api/v1/privacy-policy')
+            ->assertJsonPath('data.content', "## First\n\nText.\n\n### Second\n\n- One\n- Two");
     }
 
     public function test_delete_instructions_page_is_public_and_links_from_the_footer(): void

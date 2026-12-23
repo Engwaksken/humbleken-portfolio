@@ -102,6 +102,8 @@ and is empty for other pages.
 
 `{"data": {"content": "Markdown", "updated_at": "2026-11-14" | null, "url": "https://.../privacy"}}`
 
+`content` is always clean Markdown, even when the policy was pasted into the admin panel as HTML.
+
 ### Services, projects, articles
 
 - `ServiceSummary`: `{id, slug, name, summary, category: {id, name, slug} | null, image_url}`

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -78,10 +80,35 @@ class ServiceFinder extends StatefulWidget {
 
 class _ServiceFinderState extends State<ServiceFinder> {
   final _search = TextEditingController();
+  final _searchFocus = FocusNode();
+  Timer? _scrollTimer;
   String? _category;
 
   @override
+  void initState() {
+    super.initState();
+    _searchFocus.addListener(() {
+      if (_searchFocus.hasFocus) _showResults();
+    });
+  }
+
+  /// Moves the search box to the top of the screen, so the keyboard does not hide the results.
+  void _showResults() {
+    _scrollTimer?.cancel();
+    // Wait for the keyboard: until it is open there may be no room to scroll.
+    _scrollTimer = Timer(const Duration(milliseconds: 350), () {
+      Scrollable.ensureVisible(
+        context,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
   void dispose() {
+    _scrollTimer?.cancel();
+    _searchFocus.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -111,8 +138,11 @@ class _ServiceFinderState extends State<ServiceFinder> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.catalogue.services.length >= ServiceFinder.searchFrom) ...[
+          // Room for the floating label when the box is at the top of the screen.
+          const SizedBox(height: 8),
           TextField(
             controller: _search,
+            focusNode: _searchFocus,
             textInputAction: TextInputAction.search,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
@@ -160,6 +190,7 @@ class _ServiceFinderState extends State<ServiceFinder> {
         ],
         if (filtering) ...[
           Semantics(
+            container: true,
             liveRegion: true,
             child: Text(switch (results.length) {
               0 => 'No services match. Tell me what you need and I will let you know if I can help.',

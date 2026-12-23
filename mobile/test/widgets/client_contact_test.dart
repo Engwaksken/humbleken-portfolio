@@ -106,6 +106,24 @@ void main() {
     expect(find.text('Website Design'), findsNothing);
   });
 
+  testWidgets('searching moves the box to the top, clear of the keyboard', (tester) async {
+    await pump(
+      tester,
+      Column(
+        children: [
+          const SizedBox(height: 400),
+          ServiceFinder(catalogue: catalogue()),
+          const SizedBox(height: 1200),
+        ],
+      ),
+    );
+    expect(tester.getTopLeft(find.byType(TextField)).dy, greaterThan(400));
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byType(TextField)).dy, lessThan(20));
+  });
+
   testWidgets('contact controls fit with large text and meet the tap and contrast guidelines', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(

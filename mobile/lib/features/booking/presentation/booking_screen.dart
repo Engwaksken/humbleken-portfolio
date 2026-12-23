@@ -26,7 +26,6 @@ class BookingScreen extends ConsumerWidget {
         maxWidth: 720,
         header: page != null ? PageHeader(page: page) : const GradientHeader(title: 'Book a consultation'),
         children: [
-          if (page != null) PageContentView(page: page, showSteps: false),
           const SectionHeading(title: 'Request a time', subtitle: 'Choose a time that suits you and I will confirm.'),
           const SizedBox(height: 16),
           SurfaceCard(child: BookingForm(initialServiceId: initialServiceId)),
@@ -36,6 +35,8 @@ class BookingScreen extends ConsumerWidget {
             const SizedBox(height: 16),
             PageStepsList(steps: page.steps),
           ],
+          // Below the form: people who open this screen have already decided to book.
+          if (page != null) ...[const SizedBox(height: 32), PageContentView(page: page, showSteps: false)],
           const PaymentDetails(topSpacing: 32),
         ],
       ),

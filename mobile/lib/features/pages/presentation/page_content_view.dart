@@ -55,7 +55,13 @@ class PageContentView extends StatelessWidget {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppTheme.radius),
-              child: AppNetworkImage(url: page.imageUrl!, semanticLabel: page.imageAlt, aspectRatio: 16 / 9),
+              child: AppNetworkImage(
+                url: page.imageUrl!,
+                semanticLabel: page.imageAlt,
+                aspectRatio: 16 / 9,
+                // Often a portrait: crop from the bottom, so the head is never cut off.
+                alignment: Alignment.topCenter,
+              ),
             ),
           ),
           const SizedBox(height: 20),

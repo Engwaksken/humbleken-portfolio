@@ -80,7 +80,11 @@ class SectionLink extends StatelessWidget {
       style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 8)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [Text(label), const SizedBox(width: 4), const Icon(Icons.arrow_forward_rounded, size: 18)],
+        children: [
+          Flexible(child: Text(label)),
+          const SizedBox(width: 4),
+          const Icon(Icons.arrow_forward_rounded, size: 18),
+        ],
       ),
     );
   }
@@ -322,14 +326,18 @@ class ResponsiveGrid extends StatelessWidget {
 
 /// Centres content and caps its width on tablets/desktop web.
 class ContentWidth extends StatelessWidget {
-  const ContentWidth({super.key, required this.child, this.maxWidth = 960});
+  const ContentWidth({super.key, required this.child, this.maxWidth = 960, this.heightFactor});
 
   final Widget child;
   final double maxWidth;
 
+  /// Set to 1 where the available height is large but only the child's height is wanted.
+  final double? heightFactor;
+
   @override
   Widget build(BuildContext context) {
     return Center(
+      heightFactor: heightFactor,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,

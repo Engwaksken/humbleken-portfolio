@@ -29,8 +29,12 @@ Uri mailtoUri(String email) => Uri(scheme: 'mailto', path: email.trim());
 
 Uri telUri(String phone) => Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), ''));
 
-/// `https://wa.me/<digits>`: WhatsApp requires the number with digits only.
-Uri whatsappUri(String number) => Uri.parse('https://wa.me/${number.replaceAll(RegExp(r'\D'), '')}');
+/// `https://wa.me/<digits>`: WhatsApp requires the number with digits only. The chat opens with
+/// [message] already typed, ready for the person to edit and send.
+Uri whatsappUri(String number, {String? message}) => Uri.parse(
+  'https://wa.me/${number.replaceAll(RegExp(r'\D'), '')}'
+  '${message == null ? '' : '?text=${Uri.encodeComponent(message)}'}',
+);
 
 /// Turns an embeddable player URL into a URL that opens in the browser or
 /// native app (YouTube/Vimeo), leaving other URLs unchanged.

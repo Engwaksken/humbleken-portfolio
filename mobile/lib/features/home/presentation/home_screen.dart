@@ -8,6 +8,7 @@ import '../../../core/widgets/app_network_image.dart';
 import '../../../core/widgets/brand.dart';
 import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/state_views.dart';
+import '../../contact/presentation/contact_actions.dart';
 import '../../pages/data/pages_repository.dart';
 import '../../projects/data/project_models.dart';
 import '../../projects/presentation/project_card.dart';
@@ -73,11 +74,11 @@ class HomeSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (page.hero != null) HeroBlock(hero: page.hero!) else const SizedBox(height: 20),
-        padded(const _QuickActions()),
+        padded(const DirectContactCard()),
         if (page.services.isVisible) ...[gap, _ServicesBlock(section: page.services)],
         if (page.why.enabled && page.why.items.isNotEmpty) ...[gap, padded(_WhyBlock(section: page.why))],
         if (showProjects && page.projects.isVisible) ...[gap, padded(_ProjectsBlock(section: page.projects))],
-        if (page.cta.isVisible) ...[gap, padded(_CtaBlock(cta: page.cta))],
+        if (page.cta.isVisible) ...[gap, padded(HelpCard(title: page.cta.title, text: page.cta.text))],
       ],
     );
   }
@@ -100,7 +101,13 @@ class HeroBlock extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppTheme.radius),
-          child: AppNetworkImage(url: hero.imageUrl!, semanticLabel: hero.imageAlt, aspectRatio: 16 / 10),
+          child: AppNetworkImage(
+            url: hero.imageUrl!,
+            semanticLabel: hero.imageAlt,
+            aspectRatio: 16 / 10,
+            // Usually a portrait: crop from the bottom, so the head is never cut off.
+            alignment: Alignment.topCenter,
+          ),
         ),
       ),
       HeroAside.card when hero.card != null => HeroCardView(card: hero.card!),
@@ -195,60 +202,6 @@ class HeroCardView extends StatelessWidget {
           SectionLink(label: card.linkLabel ?? 'Send an enquiry', onPressed: () => context.push(Routes.contact)),
         ],
       ),
-    );
-  }
-}
-
-/// Three shortcut tiles to the main conversion screens.
-class _QuickActions extends StatelessWidget {
-  const _QuickActions();
-
-  @override
-  Widget build(BuildContext context) {
-    final actions = [
-      (icon: Icons.event_available_rounded, label: 'Book a call', route: Routes.booking),
-      (icon: Icons.mail_outline_rounded, label: 'Send a message', route: Routes.contact),
-      (icon: Icons.route_rounded, label: 'How I work', route: Routes.approach),
-    ];
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        for (final (i, action) in actions.indexed) ...[
-          if (i > 0) const SizedBox(width: 12),
-          Expanded(
-            child: Semantics(
-              button: true,
-              excludeSemantics: true,
-              label: action.label,
-              child: Material(
-                color: theme.colorScheme.surfaceContainerLowest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  side: BorderSide(color: theme.colorScheme.outlineVariant),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => context.push(action.route),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-                    child: Column(
-                      children: [
-                        IconBadge(icon: action.icon, size: 44),
-                        const SizedBox(height: 10),
-                        Text(
-                          action.label,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.onSurface),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ],
     );
   }
 }
@@ -372,56 +325,6 @@ class _ProjectsBlock extends StatelessWidget {
         const SizedBox(height: 16),
         ResponsiveGrid(children: [for (final p in section.items) ProjectCard(project: p)]),
       ],
-    );
-  }
-}
-
-class _CtaBlock extends StatelessWidget {
-  const _CtaBlock({required this.cta});
-  final CtaSection cta;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        gradient: BrandTokens.of(context).heroGradient,
-        borderRadius: BorderRadius.circular(24),
-      ),
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const IconBadge(icon: Icons.support_agent_rounded, onDark: true),
-          const SizedBox(height: 16),
-          if (cta.title != null)
-            Semantics(
-              header: true,
-              child: Text(cta.title!, style: theme.textTheme.headlineSmall?.copyWith(color: Colors.white)),
-            ),
-          if (cta.text != null) ...[
-            const SizedBox(height: 8),
-            Text(cta.text!, style: theme.textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
-          ],
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              FilledButton(
-                style: onBrandFilledStyle(context),
-                onPressed: () => context.push(Routes.booking),
-                child: const Text('Book a consultation'),
-              ),
-              OutlinedButton(
-                style: onBrandOutlinedStyle(context),
-                onPressed: () => context.push(Routes.contact),
-                child: const Text('Contact me'),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

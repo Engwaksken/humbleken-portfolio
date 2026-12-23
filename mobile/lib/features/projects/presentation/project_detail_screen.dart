@@ -8,6 +8,7 @@ import '../../../core/widgets/layout.dart';
 import '../../../core/widgets/markdown_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tappable_card.dart';
+import '../../contact/presentation/contact_actions.dart';
 import '../data/project_models.dart';
 import '../data/projects_repository.dart';
 
@@ -77,6 +78,12 @@ class _ProjectBody extends StatelessWidget {
           ),
         ],
         if (project.bodyMarkdown != null) ...[const SizedBox(height: 16), MarkdownView(data: project.bodyMarkdown!)],
+        const SizedBox(height: 36),
+        HelpCard(
+          title: 'Want something similar?',
+          text: 'Tell me about your goal and I will suggest how to get there.',
+          topic: 'a project like "${project.title}"',
+        ),
       ],
     );
   }

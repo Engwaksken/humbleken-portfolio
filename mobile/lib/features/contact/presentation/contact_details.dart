@@ -5,6 +5,7 @@ import '../../../core/utils/links.dart';
 import '../../../core/widgets/layout.dart';
 import '../../site/data/site_models.dart';
 import '../../site/data/site_repository.dart';
+import 'contact_actions.dart';
 
 IconData socialIcon(String platform) => switch (platform.toLowerCase()) {
   'linkedin' || 'facebook' || 'x' || 'twitter' || 'instagram' || 'tiktok' => Icons.people_alt_outlined,
@@ -33,12 +34,12 @@ class ContactDetails extends ConsumerWidget {
           margin: EdgeInsets.zero,
           child: Column(
             children: [
-              if (contact.email != null)
+              if (contact.whatsapp != null)
                 ListTile(
-                  leading: const Icon(Icons.email_outlined),
-                  title: const Text('Email'),
-                  subtitle: Text(contact.email!),
-                  onTap: () => openExternal(context, mailtoUri(contact.email!)),
+                  leading: const Icon(Icons.chat_outlined),
+                  title: const Text('WhatsApp'),
+                  subtitle: Text(contact.whatsapp!),
+                  onTap: () => openWhatsApp(context, contact.whatsapp!),
                 ),
               if (contact.phone != null)
                 ListTile(
@@ -47,12 +48,12 @@ class ContactDetails extends ConsumerWidget {
                   subtitle: Text(contact.phone!),
                   onTap: () => openExternal(context, telUri(contact.phone!)),
                 ),
-              if (contact.whatsapp != null)
+              if (contact.email != null)
                 ListTile(
-                  leading: const Icon(Icons.chat_outlined),
-                  title: const Text('WhatsApp'),
-                  subtitle: Text(contact.whatsapp!),
-                  onTap: () => openExternal(context, whatsappUri(contact.whatsapp!)),
+                  leading: const Icon(Icons.email_outlined),
+                  title: const Text('Email'),
+                  subtitle: Text(contact.email!),
+                  onTap: () => openExternal(context, mailtoUri(contact.email!)),
                 ),
               if (contact.businessHours != null)
                 ListTile(

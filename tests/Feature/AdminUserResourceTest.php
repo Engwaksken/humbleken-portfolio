@@ -122,6 +122,32 @@ class AdminUserResourceTest extends TestCase
         $this->assertFalse($user->fresh()->isAdministrator());
     }
 
+    public function test_edit_form_opens_with_the_current_role(): void
+    {
+        $admin = $this->signInAdmin();
+
+        foreach ([$admin, ...array_map(fn (UserRole $role): User => User::factory()->create(['role' => $role]), UserRole::cases())] as $user) {
+            Livewire::test(ManageUsers::class)
+                ->mountAction(TestAction::make('edit')->table($user))
+                ->assertSchemaStateSet(['role' => $user->role])
+                ->callMountedAction()
+                ->assertHasNoActionErrors();
+            $this->assertSame($user->role, $user->fresh()->role);
+        }
+    }
+
+    public function test_admin_can_make_an_editor_an_administrator(): void
+    {
+        $this->signInAdmin();
+        $editor = User::factory()->create(['role' => 'editor']);
+
+        Livewire::test(ManageUsers::class)
+            ->callAction(TestAction::make('edit')->table($editor), data: ['role' => 'administrator'])
+            ->assertHasNoActionErrors();
+
+        $this->assertTrue($editor->fresh()->isAdministrator());
+    }
+
     public function test_admin_cannot_remove_their_own_access(): void
     {
         $admin = $this->signInAdmin();

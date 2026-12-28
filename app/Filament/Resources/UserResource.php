@@ -89,6 +89,8 @@ class UserResource extends Resource
             ])
             ->actions(IconActions::make([
                 EditAction::make()
+                    // The model hides the role from arrays, so the form would otherwise open without it.
+                    ->mutateRecordDataUsing(fn (User $record, array $data): array => [...$data, 'role' => $record->role->value])
                     ->using(fn (User $record, array $data): User => static::save($record, $data)),
                 // Staff must be changed to a customer first, so none is deleted by accident.
                 DeleteAction::make()

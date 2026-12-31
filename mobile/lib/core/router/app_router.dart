@@ -11,6 +11,8 @@ import '../../features/auth/presentation/register_screen.dart';
 import '../../features/booking/presentation/booking_screen.dart';
 import '../../features/chatbot/presentation/chat_screen.dart';
 import '../../features/contact/presentation/contact_screen.dart';
+import '../../features/feed/data/feed_models.dart';
+import '../../features/feed/presentation/explore_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/legal/privacy_policy_screen.dart';
 import '../../features/pages/presentation/generic_page_screen.dart';
@@ -193,6 +195,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                   (status) => StaffContentListScreen(type: type, status: status),
                   (id) => StaffContentScreen(type: type, id: id),
                 ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.explore,
+                pageBuilder: (_, state) => NoTransitionPage(
+                  key: state.pageKey,
+                  child: ExploreScreen(filter: FeedFilter.parse(state.uri.queryParameters['show'])),
+                ),
+              ),
             ],
           ),
         ],

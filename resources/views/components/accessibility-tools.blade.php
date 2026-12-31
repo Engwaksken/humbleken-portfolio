@@ -60,7 +60,7 @@
     $iconWrap = 'a11y-icon grid size-8 place-items-center rounded-lg bg-brand-tint text-brand-dark';
 @endphp
 <div data-a11y-exempt data-accessibility-tools>
-    <button type="button" aria-expanded="false" aria-controls="accessibility-panel" aria-haspopup="dialog" aria-label="Open accessibility tools (Alt + A)" title="Accessibility tools (Alt + A)" class="fixed bottom-3 left-3 z-[60] grid size-12 place-items-center sm:bottom-6 sm:left-6 sm:size-14 rounded-full bg-ink text-white shadow-[0_10px_30px_-8px_rgb(20_38_61/0.6)] ring-2 ring-white sm:ring-4 transition hover:scale-105 hover:bg-secondary-dark" data-accessibility-toggle>
+    <button type="button" aria-expanded="false" aria-controls="accessibility-panel" aria-haspopup="dialog" aria-label="Open accessibility tools (Alt + A)" title="Accessibility tools (Alt + A)" class="fixed bottom-3 left-3 max-lg:right-3 max-lg:left-auto! max-lg:bottom-[calc(4.75rem+env(safe-area-inset-bottom))]! z-[60] grid size-12 place-items-center sm:bottom-6 sm:left-6 sm:size-14 rounded-full bg-ink text-white shadow-[0_10px_30px_-8px_rgb(20_38_61/0.6)] ring-2 ring-white sm:ring-4 transition hover:scale-105 hover:bg-secondary-dark" data-accessibility-toggle>
         <i class="fa-solid fa-universal-access text-2xl sm:text-3xl" aria-hidden="true"></i>
     </button>
 

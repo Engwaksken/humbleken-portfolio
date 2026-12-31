@@ -125,6 +125,7 @@ class CtaSection {
 class HomePage {
   const HomePage({
     this.hero,
+    this.guideHeading,
     this.services = const ListSection(enabled: false),
     this.why = const ListSection(enabled: false),
     this.projects = const ListSection(enabled: false),
@@ -132,6 +133,9 @@ class HomePage {
   });
 
   final HeroSection? hero;
+
+  /// Heading of the start guide, or null when it is switched off.
+  final String? guideHeading;
   final ListSection<ServiceSummary> services;
   final ListSection<WhyItem> why;
   final ListSection<ProjectSummary> projects;
@@ -139,12 +143,16 @@ class HomePage {
 
   factory HomePage.fromJson(Json json) {
     final hero = asMapOrNull(json['hero']);
+    final guide = asMapOrNull(json['guide']);
     final services = asMapOrNull(json['services']);
     final why = asMapOrNull(json['why']);
     final projects = asMapOrNull(json['projects']);
     final cta = asMapOrNull(json['cta']);
     return HomePage(
       hero: hero == null ? null : HeroSection.fromJson(hero),
+      guideHeading: guide?['enabled'] == false
+          ? null
+          : asStringOrNull(guide?['heading']) ?? 'What do you need help with?',
       services: services == null
           ? const ListSection(enabled: false)
           : ListSection.fromJson(services, ServiceSummary.fromJson),

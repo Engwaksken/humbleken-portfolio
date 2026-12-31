@@ -20,6 +20,8 @@ class ArticleSummary {
     this.tags = const [],
     this.publishedAt,
     this.readingMinutes,
+    this.imageUrl,
+    this.imageAlt,
   });
 
   final int id;
@@ -30,6 +32,8 @@ class ArticleSummary {
   final List<Taxon> tags;
   final DateTime? publishedAt;
   final int? readingMinutes;
+  final String? imageUrl;
+  final String? imageAlt;
 
   factory ArticleSummary.fromJson(Json json) {
     final category = asMapOrNull(json['category']);
@@ -42,6 +46,8 @@ class ArticleSummary {
       tags: asList(json['tags'], Taxon.fromJson),
       publishedAt: asDateTime(json['published_at']),
       readingMinutes: asIntOrNull(json['reading_minutes']),
+      imageUrl: asStringOrNull(json['image_url']),
+      imageAlt: asStringOrNull(json['image_alt']),
     );
   }
 }
@@ -56,6 +62,8 @@ class ArticleDetail extends ArticleSummary {
     super.tags,
     super.publishedAt,
     super.readingMinutes,
+    super.imageUrl,
+    super.imageAlt,
     this.bodyMarkdown,
   });
 
@@ -72,6 +80,8 @@ class ArticleDetail extends ArticleSummary {
       tags: base.tags,
       publishedAt: base.publishedAt,
       readingMinutes: base.readingMinutes,
+      imageUrl: base.imageUrl,
+      imageAlt: base.imageAlt,
       bodyMarkdown: asStringOrNull(json['body_markdown']),
     );
   }

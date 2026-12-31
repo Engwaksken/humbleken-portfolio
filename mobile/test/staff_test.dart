@@ -231,7 +231,7 @@ void main() {
     'administrator': ['Overview', 'Requests', 'Tickets', 'Content', 'Account'],
     'support': ['Overview', 'Requests', 'Tickets', 'Account'],
     'editor': ['Overview', 'Content', 'Account'],
-    'customer': ['Home', 'Services', 'Work', 'Articles', 'Account'],
+    'customer': ['Home', 'Services', 'Explore', 'Account'],
   };
 
   for (final MapEntry(key: role, value: expected) in tabs.entries) {

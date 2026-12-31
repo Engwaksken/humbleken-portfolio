@@ -15,6 +15,7 @@ use App\Models\ServiceCategory;
 use App\Models\Tag;
 use App\Support\AiChat;
 use App\Support\Currency;
+use App\Support\Feed;
 use App\Support\PageContent;
 use App\Support\PaymentSettings;
 use App\Support\PrivacyPolicy;
@@ -126,6 +127,28 @@ class ContentController extends Controller
         $service = Service::query()->where('is_active', true)->with('category')->where('slug', $slug)->firstOrFail();
 
         return (new ServiceResource($service))->detailed();
+    }
+
+    /**
+     * Articles and projects in one list, newest first.
+     */
+    public function feed(Request $request): JsonResponse
+    {
+        $feed = Feed::paginate($request->validate(Feed::RULES));
+
+        return response()->json([
+            'data' => $feed->getCollection()->map(fn (array $entry): array => [
+                'type' => $entry['type'],
+                'key' => $entry['key'],
+                'item' => ($entry['type'] === 'article' ? new ArticleResource($entry['model']) : new ProjectResource($entry['model']))->resolve($request),
+            ]),
+            'meta' => [
+                'current_page' => $feed->currentPage(),
+                'last_page' => $feed->lastPage(),
+                'per_page' => $feed->perPage(),
+                'total' => $feed->total(),
+            ],
+        ]);
     }
 
     public function projects(): AnonymousResourceCollection

@@ -18,13 +18,25 @@
     $noindex = $noindex
         || request()->routeIs('login', 'register', 'password.*', 'verification.*', 'account.dashboard', 'account.bookings.*', 'account.tickets.*')
         || (request()->routeIs('articles.index') && request()->filled('q'));
+    $hasFeed = $hasPublishedProjects || $hasPublishedArticles;
     $navItems = array_values(array_filter([
         ['label' => 'Services', 'route' => 'services.index', 'active' => 'services.*'],
-        $hasPublishedProjects ? ['label' => 'Projects', 'route' => 'projects.index', 'active' => 'projects.*'] : null,
-        $hasPublishedArticles ? ['label' => 'Articles', 'route' => 'articles.index', 'active' => 'articles.*'] : null,
+        // Articles and projects together; each also has its own page, linked from the footer.
+        $hasFeed ? ['label' => 'Explore', 'route' => 'explore', 'active' => ['explore', 'projects.*', 'articles.*']] : null,
         ['label' => 'Approach', 'route' => 'approach', 'active' => 'approach'],
         ['label' => 'Book', 'route' => 'booking', 'active' => 'booking'],
     ]));
+    // Bottom bar on phones and tablets: the same five places as the mobile app.
+    $tabItems = array_values(array_filter([
+        ['label' => 'Home', 'icon' => 'fa-house', 'route' => 'home', 'active' => 'home'],
+        ['label' => 'Services', 'icon' => 'fa-layer-group', 'route' => 'services.index', 'active' => 'services.*'],
+        $hasFeed ? ['label' => 'Explore', 'icon' => 'fa-compass', 'route' => 'explore', 'active' => ['explore', 'projects.*', 'articles.*']] : null,
+        \App\Support\AiChat::enabled()
+            ? ['label' => 'Chat', 'icon' => 'fa-comment-dots', 'route' => null, 'active' => []]
+            : ['label' => 'Book', 'icon' => 'fa-calendar-check', 'route' => 'booking', 'active' => ['booking', 'booking.*']],
+        ['label' => 'Account', 'icon' => 'fa-user', 'route' => auth()->check() ? 'account.dashboard' : 'login', 'active' => ['account.*', 'login', 'register', 'password.*', 'verification.*']],
+    ]));
+    $tabLink = 'group flex h-16 w-full flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold text-muted transition hover:text-brand-dark aria-[current=page]:text-brand-dark';
     $navLink = 'relative rounded-full px-3.5 py-2 text-sm font-medium text-ink/80 transition hover:bg-brand-tint hover:text-brand-dark aria-[current=page]:bg-brand-tint aria-[current=page]:text-brand-dark';
     $mobileLink = 'flex min-h-11 items-center justify-between rounded-xl px-4 text-base font-medium text-ink hover:bg-brand-tint aria-[current=page]:bg-brand-tint aria-[current=page]:text-brand-dark';
     $footerLink = 'text-white/75 transition hover:text-white';
@@ -60,7 +72,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{ \App\Support\Theme::headTags() }}
 </head>
-<body class="flex min-h-screen flex-col bg-canvas font-sans text-ink antialiased">
+<body class="flex min-h-screen flex-col bg-canvas max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))] font-sans text-ink antialiased">
     <a href="#main-content" data-a11y-exempt class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:font-semibold focus:text-white focus:shadow-lg">Skip to content</a>
 
     @if (\App\Http\Middleware\PublicMaintenanceMode::isEnabled())
@@ -162,6 +174,7 @@
                 <h2 class="text-xs font-bold tracking-[.18em] text-white uppercase">Explore</h2>
                 <ul class="mt-3 space-y-2.5">
                     <li><a class="{{ $footerLink }}" href="{{ route('services.index') }}">Services</a></li>
+                    @if ($hasFeed)<li><a class="{{ $footerLink }}" href="{{ route('explore') }}">Explore</a></li>@endif
                     @if ($hasPublishedProjects)<li><a class="{{ $footerLink }}" href="{{ route('projects.index') }}">Projects</a></li>@endif
                     @if ($hasPublishedArticles)<li><a class="{{ $footerLink }}" href="{{ route('articles.index') }}">Articles</a></li>@endif
                     <li><a class="{{ $footerLink }}" href="{{ route('approach') }}">My approach</a></li>
@@ -187,6 +200,27 @@
             </div>
         </div>
     </footer>
+
+    <nav aria-label="Quick navigation" class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
+        <ul class="mx-auto flex max-w-xl">
+            @foreach ($tabItems as $item)
+                <li class="min-w-0 flex-1">
+                    @if ($item['route'])
+                        <a href="{{ route($item['route']) }}" class="{{ $tabLink }}" @if (request()->routeIs($item['active'])) aria-current="page" @endif>
+                    @else
+                        <button type="button" class="{{ $tabLink }}" aria-haspopup="dialog" data-chatbot-open>
+                    @endif
+                        <span class="grid h-7 w-14 place-items-center rounded-full text-lg transition group-aria-[current=page]:bg-brand-tint" aria-hidden="true"><i class="fa-solid {{ $item['icon'] }}"></i></span>
+                        {{ $item['label'] }}
+                    @if ($item['route'])
+                        </a>
+                    @else
+                        </button>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </nav>
 
     <x-accessibility-tools />
     {{-- The assistant uses the site's favicon (square) or, failing that, the logo as its avatar. --}}

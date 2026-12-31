@@ -93,9 +93,11 @@ class AppDrawer extends ConsumerWidget {
                 ],
                 item(Icons.home_outlined, 'Home', Routes.home, tab: true),
                 item(Icons.design_services_outlined, 'Services', Routes.services, tab: true),
+                if (site.features.projects || site.features.articles)
+                  item(Icons.explore_outlined, 'Explore', Routes.explore, tab: true),
                 if (site.features.projects) item(Icons.work_outline, 'Work', Routes.work, tab: true),
                 if (site.features.articles) item(Icons.article_outlined, 'Articles', Routes.articles, tab: true),
-                if (site.features.chatbot) item(Icons.smart_toy_outlined, 'Chatbot', Routes.assistant, tab: true),
+                if (site.features.chatbot) item(Icons.forum_outlined, 'Chat', Routes.assistant, tab: true),
                 const Divider(),
                 item(Icons.route_outlined, 'My approach', Routes.approach),
                 item(Icons.event_available_outlined, 'Book a consultation', Routes.booking),

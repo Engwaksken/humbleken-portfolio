@@ -8,6 +8,7 @@ import { initArticle } from './article';
 import { initServicesFilter } from './services-filter';
 import { initReveal } from './reveal';
 import { initHeroVideo } from './hero-video';
+import { initExplore } from './explore';
 
 initHeader();
 // Before the effects below, so a saved "reduce motion" preference is already applied.
@@ -19,3 +20,4 @@ initArticle();
 initServicesFilter();
 initReveal();
 initHeroVideo();
+initExplore();

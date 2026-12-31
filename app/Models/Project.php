@@ -50,6 +50,18 @@ class Project extends Model
     }
 
     #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        $pattern = '%'.trim($term).'%';
+
+        $query->where(function (Builder $query) use ($pattern): void {
+            $query->whereLike('title', $pattern)
+                ->orWhereLike('summary', $pattern)
+                ->orWhereLike('body', $pattern);
+        });
+    }
+
+    #[Scope]
     protected function ordered(Builder $query): void
     {
         $query->orderBy('sort_order')->orderByDesc('published_at');

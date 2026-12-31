@@ -45,6 +45,13 @@ class PageContent
         'none' => 'Nothing (text only)',
     ];
 
+    /** The approach steps shipped before steps had titles; see raw(). */
+    private const FORMER_APPROACH_STEPS = [
+        'Understand the current environment, the issue, and the outcome you need.',
+        'Assess options and explain technical implications and trade-offs in clear language.',
+        'Develop a proportionate path forward focused on effective engineering and reliable systems.',
+    ];
+
     /** Default number of introduction lines shown before "Read more". */
     public const INTRO_LINES = 2;
 
@@ -116,7 +123,22 @@ class PageContent
                 'eyebrow' => 'Approach',
                 'title' => 'Clear analysis. Practical recommendations.',
                 'intro' => 'A straightforward process to understand the challenge, evaluate options, and move forward with confidence.',
-                'steps' => static::stepsFromLines("Understand the current environment, the issue, and the outcome you need.\nAssess options and explain technical implications and trade-offs in clear language.\nDevelop a proportionate path forward focused on effective engineering and reliable systems."),
+                'steps' => [
+                    ['title' => 'Discover', 'text' => 'I learn about your setup, the problem and the outcome you need.', 'outcome' => 'A clear summary of the problem', 'icon' => 'fa-comments', 'image' => null],
+                    ['title' => 'Assess', 'text' => 'I compare the options and explain the trade-offs in plain language.', 'outcome' => 'Options with their pros, cons and costs', 'icon' => 'fa-scale-balanced', 'image' => null],
+                    ['title' => 'Plan', 'text' => 'I recommend a practical way forward that fits your needs.', 'outcome' => 'A plan with a scope and timeline', 'icon' => 'fa-lightbulb', 'image' => null],
+                    ['title' => 'Deliver', 'text' => 'I carry out the work, test it and document it.', 'outcome' => 'A working system and handover notes', 'icon' => 'fa-gears', 'image' => null],
+                ],
+                'principles_enabled' => true,
+                'principles_heading' => 'How I work',
+                'principles' => [
+                    ['icon' => 'fa-comments', 'heading' => 'Plain language', 'text' => 'I explain findings and options clearly, so you can decide with confidence.'],
+                    ['icon' => 'fa-scale-balanced', 'heading' => 'Sized to the problem', 'text' => 'I recommend what the problem and your budget call for, without unnecessary complexity.'],
+                    ['icon' => 'fa-circle-check', 'heading' => 'Followed through', 'text' => 'I stay with the work from diagnosis through to a working result.'],
+                ],
+                'project_enabled' => true,
+                'cta_title' => 'Not sure where to start?',
+                'cta_text' => 'Tell me what is going on, and I will help you work out the first step.',
             ],
             'booking' => $common + [
                 'eyebrow' => 'Appointment request',
@@ -158,6 +180,11 @@ class PageContent
 
             // Blank text falls back to the default; lists, toggles and images are taken as saved.
             if (is_string($content[$key]) && blank($value)) {
+                continue;
+            }
+
+            // Saving any page stores them all, so untouched former defaults are not a choice to keep.
+            if ($page === 'approach' && $key === 'steps' && static::areFormerApproachSteps($value)) {
                 continue;
             }
 
@@ -224,13 +251,42 @@ class PageContent
                 ->map(fn (array $step): array => [
                     'title' => filled($step['title'] ?? null) ? (string) $step['title'] : null,
                     'text' => (string) $step['text'],
+                    // What the client receives from this step.
+                    'outcome' => filled($step['outcome'] ?? null) ? (string) $step['outcome'] : null,
+                    'icon' => array_key_exists($step['icon'] ?? '', static::ICONS) ? $step['icon'] : null,
                     'image_url' => static::mediaUrl($step['image'] ?? null),
                 ])
                 ->values()
                 ->all();
         }
 
+        if ($page === 'approach') {
+            $content['principles'] = [
+                'enabled' => (bool) $raw['principles_enabled'],
+                'heading' => $raw['principles_heading'],
+                'items' => collect($raw['principles'])
+                    ->filter(fn (mixed $item): bool => is_array($item) && filled($item['heading'] ?? null))
+                    ->map(fn (array $item): array => [
+                        'icon' => array_key_exists($item['icon'] ?? '', static::ICONS) ? $item['icon'] : 'fa-circle-check',
+                        'heading' => (string) $item['heading'],
+                        'text' => (string) ($item['text'] ?? ''),
+                    ])
+                    ->values()
+                    ->all(),
+            ];
+            $content['project_enabled'] = (bool) $raw['project_enabled'];
+            $content['cta'] = ['title' => $raw['cta_title'], 'text' => $raw['cta_text']];
+        }
+
         return $content;
+    }
+
+    private static function areFormerApproachSteps(mixed $steps): bool
+    {
+        $steps = collect(is_array($steps) ? $steps : []);
+
+        return $steps->every(fn (mixed $step): bool => is_array($step) && blank($step['title'] ?? null) && blank($step['image'] ?? null))
+            && $steps->pluck('text')->all() === static::FORMER_APPROACH_STEPS;
     }
 
     /**

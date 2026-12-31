@@ -327,6 +327,12 @@ class SitePages extends Page
                         ->schema([
                             TextInput::make('title')->label('Step title (optional)')->maxLength(120),
                             Textarea::make('text')->label('Text')->rows(2)->required()->maxLength(1000),
+                            Grid::make(2)
+                                ->visible($page === 'approach')
+                                ->schema([
+                                    TextInput::make('outcome')->label('You get (optional)')->placeholder('A clear summary of the problem')->helperText('What the client receives from this step.')->maxLength(160),
+                                    Select::make('icon')->label('Icon')->options(PageContent::ICONS)->placeholder('None, show the step number'),
+                                ]),
                             $this->imageUpload('image', 'Image (optional)'),
                         ])
                         ->itemLabel(fn (array $state): ?string => ($state['title'] ?? null) ?: str($state['text'] ?? '')->limit(60)->toString() ?: null)
@@ -335,6 +341,10 @@ class SitePages extends Page
                         ->reorderable()
                         ->maxItems(12),
                 ]);
+        }
+
+        if ($page === 'approach') {
+            array_push($schema, ...$this->approachSections());
         }
 
         $schema[] = Section::make('More content')
@@ -356,6 +366,47 @@ class SitePages extends Page
             ]);
 
         return $schema;
+    }
+
+    /**
+     * @return array<int, Component>
+     */
+    private function approachSections(): array
+    {
+        return [
+            Section::make('How I work')
+                ->description('Short promises shown below the steps.')
+                ->collapsible()
+                ->schema([
+                    Toggle::make('approach.principles_enabled')->label('Show this section')->live(),
+                    Grid::make(1)
+                        ->visible(fn (Get $get): bool => (bool) $get('approach.principles_enabled'))
+                        ->schema([
+                            TextInput::make('approach.principles_heading')->label('Heading')->required()->maxLength(255),
+                            Repeater::make('approach.principles')
+                                ->hiddenLabel()
+                                ->schema([
+                                    Grid::make(2)->schema([
+                                        TextInput::make('heading')->label('Heading')->required()->maxLength(120),
+                                        Select::make('icon')->label('Icon')->options(PageContent::ICONS)->default('fa-circle-check')->selectablePlaceholder(false),
+                                    ]),
+                                    Textarea::make('text')->label('Text')->rows(2)->maxLength(500),
+                                ])
+                                ->itemLabel(fn (array $state): ?string => $state['heading'] ?? null)
+                                ->addActionLabel('Add promise')
+                                ->collapsible()
+                                ->reorderable()
+                                ->maxItems(4),
+                        ]),
+                ]),
+            Section::make('Example and call to action')
+                ->collapsible()
+                ->schema([
+                    Toggle::make('approach.project_enabled')->label('Show my latest published project as an example'),
+                    TextInput::make('approach.cta_title')->label('Call to action title')->required()->maxLength(255),
+                    Textarea::make('approach.cta_text')->label('Call to action text')->rows(2)->maxLength(500),
+                ]),
+        ];
     }
 
     private function imageUpload(string $name, string $label): FileUpload

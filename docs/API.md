@@ -91,12 +91,13 @@ absolute URLs or `null`. Timestamps are ISO 8601 strings.
   "eyebrow": "Approach", "title": "...", "intro": "...",
   "image_url": null, "image_alt": "", "video_url": null,
   "body": "Optional extra text, plain text with line breaks",
-  "steps": [{"title": "Optional", "text": "...", "image_url": null}],
+  "steps": [{"title": "Optional", "text": "...", "outcome": null, "icon": null, "image_url": null}],
   "gallery": [{"image_url": "https://...", "caption": "..."}]
 }}
 ```
 
-`steps` holds the approach steps for `approach`, the "what happens next" list for `booking`,
+`approach` also returns `principles` (`{enabled, heading, items: [{icon, heading, text}]}`), `project_enabled`
+and `cta` (`{title, text}`). `steps` holds the approach steps for `approach`, the "what happens next" list for `booking`,
 and is empty for other pages.
 
 ### `GET /privacy-policy`

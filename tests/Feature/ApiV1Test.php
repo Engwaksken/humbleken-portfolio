@@ -72,7 +72,10 @@ class ApiV1Test extends TestCase
         $this->getJson('/api/v1/pages/approach')
             ->assertOk()
             ->assertJsonPath('data.key', 'approach')
-            ->assertJsonCount(3, 'data.steps')
+            ->assertJsonCount(4, 'data.steps')
+            ->assertJsonPath('data.steps.0.title', 'Discover')
+            ->assertJsonPath('data.steps.0.outcome', 'A clear summary of the problem')
+            ->assertJsonPath('data.principles.heading', 'How I work')
             ->assertJsonPath('data.gallery', []);
 
         $this->getJson('/api/v1/pages/booking')->assertJsonCount(3, 'data.steps');

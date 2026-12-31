@@ -22,6 +22,7 @@ class SiteComposer
             'hasPublishedProjects' => Project::query()->published()->exists(),
             'hasPublishedArticles' => Article::query()->published()->exists(),
             'logoUrl' => Settings::publicFileUrl('logo'),
+            'logoDarkUrl' => Settings::publicFileUrl('logo_dark'),
             'stickyLogoUrl' => Settings::publicFileUrl('sticky_logo'),
             'faviconUrl' => Settings::publicFileUrl('favicon'),
             // The person behind the portfolio, shown as the author of articles.

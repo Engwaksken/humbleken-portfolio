@@ -35,7 +35,7 @@ trait HasSampleMedia
 
         $type = $this instanceof Project ? 'project' : 'service';
 
-        return route('samples.show', ['type' => $type, 'record' => $this->getKey()]);
+        return route('samples.show', ['type' => $type, 'record' => $this->getKey(), 'v' => substr(md5($path), 0, 8)]);
     }
 
     public function sampleVideoEmbedUrl(): ?string

@@ -5,7 +5,7 @@ import { initChatbot } from './chatbot';
 import { initPasswordToggles } from './password-toggle';
 import { initReadMore } from './read-more';
 import { initArticle } from './article';
-import { initServicesAccordion } from './services-accordion';
+import { initServicesFilter } from './services-filter';
 import { initReveal } from './reveal';
 import { initHeroVideo } from './hero-video';
 
@@ -16,6 +16,6 @@ initChatbot();
 initPasswordToggles();
 initReadMore();
 initArticle();
-initServicesAccordion();
+initServicesFilter();
 initReveal();
 initHeroVideo();

@@ -10,7 +10,7 @@ const TARGETS = [
     '[data-reveal]',
     'main .section-body > *',
     'main .section > .container-site > h2',
-    'main #service-groups > *',
+    'main #services-grid > *',
     'main .section .grid > .card',
     'main .section .grid > .card-hover',
 ].join(',');

@@ -73,10 +73,13 @@
         <div class="container-site flex h-16 items-center justify-between gap-3 sm:gap-4 2xl:h-20">
             <a href="{{ route('home') }}" class="flex min-w-0 shrink items-center gap-2.5 text-lg font-bold tracking-tight text-ink" aria-label="{{ $brandName }} home">
                 @if ($logoUrl)
-                    <img src="{{ $logoUrl }}" alt="{{ $brandName }}" @class(['h-11 w-auto max-w-[min(56vw,15rem)] rounded-lg bg-white object-contain p-1 sm:h-12 sm:max-w-[18rem] 2xl:h-14 2xl:max-w-[22rem]', 'group-data-[scrolled=true]/header:hidden' => $stickyLogoUrl])>
+                    <img src="{{ $logoUrl }}" alt="{{ $brandName }}" @class(['logo-light h-11 w-auto max-w-[min(56vw,15rem)] rounded-lg bg-white object-contain p-1 sm:h-12 sm:max-w-[18rem] 2xl:h-14 2xl:max-w-[22rem]', 'group-data-[scrolled=true]/header:hidden' => $stickyLogoUrl])>
                     @if ($stickyLogoUrl)
                         {{-- Shown in place of the main logo once the header sticks to the top while scrolling. --}}
-                        <img src="{{ $stickyLogoUrl }}" alt="{{ $brandName }}" class="hidden h-11 w-auto max-w-[min(56vw,15rem)] rounded-lg bg-white object-contain p-1 group-data-[scrolled=true]/header:block sm:h-12 sm:max-w-[18rem] 2xl:h-14 2xl:max-w-[22rem]">
+                        <img src="{{ $stickyLogoUrl }}" alt="{{ $brandName }}" class="logo-light hidden h-11 w-auto max-w-[min(56vw,15rem)] rounded-lg bg-white object-contain p-1 group-data-[scrolled=true]/header:block sm:h-12 sm:max-w-[18rem] 2xl:h-14 2xl:max-w-[22rem]">
+                    @endif
+                    @if ($logoDarkUrl)
+                        <img src="{{ $logoDarkUrl }}" alt="{{ $brandName }}" loading="lazy" class="logo-dark h-11 w-auto max-w-[min(56vw,15rem)] object-contain p-1 sm:h-12 sm:max-w-[18rem] 2xl:h-14 2xl:max-w-[22rem]">
                     @endif
                 @else
                     <span aria-hidden="true" class="grid size-9 place-items-center rounded-xl bg-ink text-sm font-bold text-white">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>
@@ -145,8 +148,12 @@
         <div class="container-site grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:py-12 lg:grid-cols-12 lg:gap-10">
             <div class="col-span-2 lg:col-span-5">
                 <a href="{{ route('home') }}" class="inline-flex items-center gap-2.5 text-lg font-bold text-white" aria-label="{{ $brandName }} home">
-                    <span aria-hidden="true" class="grid size-9 place-items-center rounded-xl bg-white text-sm font-bold text-secondary">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>
-                    {{ $brandName }}
+                    @if ($logoDarkUrl)
+                        <img src="{{ $logoDarkUrl }}" alt="{{ $brandName }}" loading="lazy" decoding="async" class="h-12 w-auto max-w-[min(70vw,16rem)] object-contain">
+                    @else
+                        <span aria-hidden="true" class="grid size-9 place-items-center rounded-xl bg-white text-sm font-bold text-secondary">{{ mb_strtoupper(mb_substr($brandName, 0, 1)) }}</span>
+                        {{ $brandName }}
+                    @endif
                 </a>
                 <p class="mt-3 max-w-md leading-6 sm:leading-7">{{ $tagline }}. Practical technical consulting and engineering solutions to help your business move forward.</p>
                 <a href="{{ route('booking') }}" class="btn-light mt-5">Book a consultation <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></a>

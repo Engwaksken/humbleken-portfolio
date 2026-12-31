@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\UserRole;
 use App\Filament\Resources\UserResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\RowActions;
 use App\Models\User;
 use App\Support\AccountDeletion;
 use BackedEnum;
@@ -87,7 +87,7 @@ class UserResource extends Resource
             ->filters([
                 SelectFilter::make('role')->options(UserRole::class),
             ])
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 EditAction::make()
                     // The model hides the role from arrays, so the form would otherwise open without it.
                     ->mutateRecordDataUsing(fn (User $record, array $data): array => [...$data, 'role' => $record->role->value])

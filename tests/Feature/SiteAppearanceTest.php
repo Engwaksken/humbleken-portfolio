@@ -102,8 +102,8 @@ class SiteAppearanceTest extends TestCase
         Settings::set('favicon', 'branding/icon.png');
 
         $this->get('/')
-            ->assertSee('<img src="'.route('site-assets.show', 'logo').'" alt="Acme IT"', false)
-            ->assertSee('<link rel="icon" href="'.route('site-assets.show', 'favicon').'">', false);
+            ->assertSee('<img src="'.Settings::publicFileUrl('logo').'" alt="Acme IT"', false)
+            ->assertSee('<link rel="icon" href="'.Settings::publicFileUrl('favicon').'">', false);
     }
 
     public function test_sticky_logo_replaces_the_logo_once_the_header_is_scrolled(): void
@@ -119,9 +119,64 @@ class SiteAppearanceTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('group-data-[scrolled=true]/header:hidden', false)
-            ->assertSee('<img src="'.route('site-assets.show', 'sticky_logo').'"', false);
+            ->assertSee('<img src="'.Settings::publicFileUrl('sticky_logo').'"', false);
         $this->get(route('site-assets.show', 'sticky_logo'))->assertOk();
-        $this->getJson('/api/v1/site')->assertJsonPath('data.sticky_logo_url', route('site-assets.show', 'sticky_logo'));
+        $this->getJson('/api/v1/site')->assertJsonPath('data.sticky_logo_url', Settings::publicFileUrl('sticky_logo'));
+    }
+
+    public function test_dark_logo_is_used_on_dark_surfaces(): void
+    {
+        Storage::disk('public')->put('branding/logo.png', 'png');
+        Storage::disk('public')->put('branding/dark.png', 'png');
+        Settings::set('logo', 'branding/logo.png');
+
+        $this->get('/')->assertDontSee('site-assets/logo_dark', false);
+
+        Settings::set('logo_dark', 'branding/dark.png');
+        $url = Settings::publicFileUrl('logo_dark');
+
+        $page = $this->get('/')->assertOk();
+        // Once in the header for the dark contrast mode, once in the dark footer.
+        $this->assertSame(2, substr_count($page->getContent(), '<img src="'.$url.'"'));
+        $this->get('/admin/login')->assertOk()->assertSee($url, false)->assertSee('fi-logo-dark', false);
+        $this->getJson('/api/v1/site')->assertJsonPath('data.logo_dark_url', $url);
+        $this->get($url)->assertOk();
+    }
+
+    public function test_a_replaced_logo_gets_a_new_address(): void
+    {
+        Storage::disk('public')->put('branding/one.png', 'png');
+        Storage::disk('public')->put('branding/two.png', 'png');
+        Settings::set('logo', 'branding/one.png');
+        $before = Settings::publicFileUrl('logo');
+        Settings::set('logo', 'branding/two.png');
+
+        $this->assertNotSame($before, Settings::publicFileUrl('logo'));
+    }
+
+    public function test_saved_logos_are_previewed_in_the_settings_form(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
+        Storage::disk('public')->put('branding/logo.png', 'png');
+        Settings::set('logo', 'branding/logo.png');
+
+        $page = Livewire::test(SettingsPage::class)->instance();
+        $files = array_values($page->getSchema('form')->getFlatFields(withHidden: true)['logo']->getUploadedFiles());
+
+        $this->assertSame(route('admin.stored-images.show', ['path' => 'branding/logo.png']), $files[0]['url']);
+    }
+
+    public function test_admin_can_upload_a_dark_logo(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
+
+        Livewire::test(SettingsPage::class)
+            ->fillForm(['logo_dark' => $this->pngUpload('dark.png')])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertIsString(Settings::get('logo_dark'));
+        Storage::disk('public')->assertExists(Settings::get('logo_dark'));
     }
 
     public function test_admin_can_upload_a_sticky_logo(): void

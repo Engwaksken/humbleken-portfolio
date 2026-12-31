@@ -5,17 +5,15 @@ namespace App\Filament\Resources;
 use App\Enums\HeroImagePosition;
 use App\Enums\PublicationStatus;
 use App\Filament\Resources\ArticleResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\RowActions;
 use App\Models\Article;
-use App\Support\ImageCompressor;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -30,7 +28,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use UnitEnum;
 
 class ArticleResource extends Resource
@@ -75,16 +72,9 @@ class ArticleResource extends Resource
                         Tab::make('Featured image')
                             ->icon(Heroicon::OutlinedPhoto)
                             ->schema([
-                                FileUpload::make('featured_image')
+                                ImageUpload::make('featured_image', 'article-images')
                                     ->label('Featured image')
-                                    ->disk('public')
-                                    ->directory('article-images')
-                                    ->visibility('public')
-                                    ->image()
-                                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                                    ->maxSize(10240)
-                                    ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, maxDimension: 1600))
-                                    ->helperText('Optional. Shown on the article card, at the top of the article and when the link is shared. A landscape image around 1600 × 900 px works best. Images are compressed to WebP.'),
+                                    ->helperText('Optional. Shown on the article card, at the top of the article and when the link is shared. A landscape image around 1600 × 900 px works best. PNG, JPG or WebP up to 10 MB; large images are resized and compressed for you.'),
                                 TextInput::make('featured_image_alt')
                                     ->label('Image description (alt text)')
                                     ->maxLength(255)
@@ -147,7 +137,7 @@ class ArticleResource extends Resource
                 SelectFilter::make('status')->options(PublicationStatus::class),
                 SelectFilter::make('article_category_id')->label('Category')->relationship('category', 'name'),
             ])
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 Action::make('viewPublic')
                     ->label('View on site')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)

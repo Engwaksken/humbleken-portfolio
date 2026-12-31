@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\TicketStatus;
 use App\Filament\Resources\SupportTicketResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\RowActions;
 use App\Models\SupportTicket;
 use App\Models\TicketReply;
 use BackedEnum;
@@ -96,7 +96,7 @@ class SupportTicketResource extends Resource
             ->filters([
                 SelectFilter::make('status')->options(TicketStatus::class),
             ])
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 ViewAction::make()
                     ->label('Conversation')
                     ->modalWidth(Width::ThreeExtraLarge),

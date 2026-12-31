@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Project;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Support\PageContent;
@@ -32,7 +33,12 @@ class SitePageController extends Controller
 
     public function approach(): View
     {
-        return view('pages.approach', ['page' => PageContent::get('approach')]);
+        $page = PageContent::get('approach');
+
+        return view('pages.approach', [
+            'page' => $page,
+            'project' => $page['project_enabled'] ? Project::query()->published()->latest('published_at')->first() : null,
+        ]);
     }
 
     public function booking(): View

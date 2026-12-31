@@ -1,5 +1,5 @@
 @php
-    // One collapsible group per category that has active services, then any uncategorised ones.
+    // One area per category that has active services, then any uncategorised ones.
     $groups = $categories
         ->filter(fn ($category) => $servicesByCategory->has($category->id))
         ->map(fn ($category) => [
@@ -23,69 +23,35 @@
     <div class="container-site section">
         @if ($groups->isEmpty())
             <p class="card p-6 text-center text-muted sm:p-8">Services are being updated. Please contact me to discuss what you need.</p>
-        @elseif ($groups->count() === 1)
-            {{-- A single group needs no collapsing. --}}
-            @if ($groups->first()['id'] !== 'category-other')
-                <h2 class="flex items-center gap-4 text-2xl font-semibold tracking-tight">
-                    {{ $groups->first()['name'] }}
-                    <span class="h-px flex-1 bg-line" aria-hidden="true"></span>
-                </h2>
-            @endif
-            <div class="section-body grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                @foreach ($groups->first()['services'] as $service)
-                    @include('pages.partials.service-card')
-                @endforeach
-            </div>
         @else
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-sm text-muted">
-                    {{ trans_choice('{1} 1 service|[2,*] :count services', $services->count()) }} in {{ $groups->count() }} areas. Open an area to see its services.
-                </p>
-                <button type="button" class="btn-ghost w-full sm:w-auto" data-services-toggle-all aria-controls="service-groups" hidden>
-                    <i class="fa-solid fa-up-right-and-down-left-from-center text-xs" aria-hidden="true" data-toggle-all-icon></i>
-                    <span data-toggle-all-label>Expand all</span>
-                </button>
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+                <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">What I can help with</h2>
+                <p class="text-sm text-muted" data-services-status role="status">{{ trans_choice('{1} Showing 1 service.|[2,*] Showing :count services.', $services->count()) }}</p>
             </div>
 
-            {{-- Quick links: jump to an area and open it. --}}
-            <nav aria-label="Service areas" class="-mx-4 mt-5 overflow-x-auto px-4 pb-1">
-                <ul class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
-                    @foreach ($groups as $group)
-                        <li>
-                            <a href="#{{ $group['id'] }}" data-open-group="{{ $group['id'] }}" class="inline-flex min-h-9 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-sm font-medium transition hover:border-brand hover:text-brand-dark">
+            @if ($groups->count() > 1)
+                {{-- Shown by the script; without it every service is listed. Scrolls sideways on phones. --}}
+                <div data-services-filter hidden role="group" aria-label="Filter services by area" class="-mx-4 mt-5 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+                    <div class="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+                        @foreach (collect([['id' => '', 'name' => 'All services', 'services' => $services, 'description' => null], ...$groups]) as $group)
+                            <button type="button" data-filter="{{ $group['id'] }}" data-label="{{ $group['name'] }}" aria-controls="services-grid" aria-pressed="{{ $loop->first ? 'true' : 'false' }}" class="group/filter inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium transition hover:border-brand hover:text-brand-dark aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white">
                                 {{ $group['name'] }}
-                                <span class="rounded-full bg-brand-tint px-1.5 text-xs font-semibold text-brand-dark">{{ $group['services']->count() }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </nav>
+                                <span class="rounded-full bg-brand-tint px-1.5 text-xs font-semibold text-brand-dark group-aria-pressed/filter:bg-white/20 group-aria-pressed/filter:text-white">{{ $group['services']->count() }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+                @foreach ($groups->filter(fn ($group) => filled($group['description'])) as $group)
+                    <p data-area-description="{{ $group['id'] }}" hidden class="mt-4 max-w-3xl leading-7 text-muted">{{ $group['description'] }}</p>
+                @endforeach
+            @endif
 
-            <div id="service-groups" class="mt-6 space-y-4 sm:mt-8">
+            {{-- Four per row on desktops, three on tablets, two on large phones. Cards in a row share a height. --}}
+            <div id="services-grid" class="section-body grid gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:gap-6">
                 @foreach ($groups as $group)
-                    <details id="{{ $group['id'] }}" class="service-group group/acc card overflow-hidden scroll-mt-28" @if ($loop->first) open @endif>
-                        {{-- Direct children only (spans and one heading) so the summary stays valid HTML. --}}
-                        <summary class="grid cursor-pointer list-none grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 p-5 transition hover:bg-canvas/70 sm:p-6 [&::-webkit-details-marker]:hidden">
-                            <span class="row-span-2 grid size-11 place-items-center rounded-xl bg-brand-tint text-sm font-bold text-brand transition group-open/acc:bg-brand group-open/acc:text-white" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            <h2 class="text-lg font-semibold tracking-tight sm:text-xl">{{ $group['name'] }}</h2>
-                            <span class="row-span-2 grid size-9 place-items-center rounded-full border border-line text-muted transition duration-300 group-open/acc:rotate-180 group-open/acc:border-brand group-open/acc:text-brand" aria-hidden="true">
-                                <i class="fa-solid fa-chevron-down text-xs"></i>
-                            </span>
-                            <span class="col-start-2 text-sm leading-6 text-muted">
-                                <span class="font-semibold">{{ trans_choice('{1} 1 service|[2,*] :count services', $group['services']->count()) }}</span>
-                                @if (filled($group['description']))
-                                    <span class="max-sm:hidden"> · {{ $group['description'] }}</span>
-                                @endif
-                            </span>
-                        </summary>
-                        <div class="service-group-body border-t border-line bg-canvas/60 p-4 sm:p-6">
-                            <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                                @foreach ($group['services'] as $service)
-                                    @include('pages.partials.service-card')
-                                @endforeach
-                            </div>
-                        </div>
-                    </details>
+                    @foreach ($group['services'] as $service)
+                        @include('pages.partials.service-card', ['area' => $group['id'], 'areaName' => $service->category && $group['id'] !== 'category-other' ? $group['name'] : null])
+                    @endforeach
                 @endforeach
             </div>
         @endif

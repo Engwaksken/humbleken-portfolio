@@ -63,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
             // Branding follows admin Settings; rescue() keeps the panel usable before migrations run.
             ->brandName(fn (): string => rescue(fn () => Settings::get('brand_name'), null, report: false) ?: config('app.name'))
             ->brandLogo(fn (): ?string => rescue(fn () => Settings::publicFileUrl('logo'), null, report: false))
+            ->darkModeBrandLogo(fn (): ?string => rescue(fn () => Settings::publicFileUrl('logo_dark'), null, report: false))
             ->brandLogoHeight('3rem')
             ->favicon(fn (): ?string => rescue(fn () => Settings::publicFileUrl('favicon'), null, report: false))
             ->colors(fn (): array => [

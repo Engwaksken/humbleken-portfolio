@@ -131,4 +131,44 @@ class FeaturedImageTest extends TestCase
         [$width] = getimagesize(Storage::disk('public')->path($article->featured_image));
         $this->assertLessThanOrEqual(1600, $width);
     }
+
+    public function test_edit_form_previews_a_saved_image_without_a_public_url(): void
+    {
+        // The storage URL is wrong whenever the panel runs on another host or port than APP_URL.
+        config(['filesystems.disks.public.url' => 'http://wrong-host.test/storage']);
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
+        $draft = Article::factory()->create(['featured_image' => $this->storeImage('article-images/draft.png')]);
+
+        $page = Livewire::test(ManageArticles::class)->mountTableAction('edit', $draft)->instance();
+        $field = collect($page->getMountedTableActionForm()->getFlatFields(withHidden: true))->get('featured_image');
+        $files = array_values($field->getUploadedFiles());
+
+        $this->assertCount(1, $files);
+        $this->assertSame(route('admin.stored-images.show', ['path' => 'article-images/draft.png']), $files[0]['url']);
+        $this->get($files[0]['url'])->assertOk()->assertHeader('Content-Type', 'image/png');
+        // Large photos are scaled down in the browser, to fit PHP's upload limit.
+        $this->assertSame('1600', $field->getAutomaticallyResizeImagesWidth());
+    }
+
+    public function test_only_content_staff_can_open_stored_image_previews(): void
+    {
+        $url = route('admin.stored-images.show', ['path' => $this->storeImage('article-images/draft.png')]);
+
+        $this->get($url)->assertRedirect();
+        $this->actingAs(User::factory()->create(['role' => 'customer']))->get($url)->assertForbidden();
+
+        $this->actingAs(User::factory()->create(['role' => 'administrator']));
+        Storage::disk('public')->put('private-notes/secret.png', 'x');
+        $this->get('/admin/stored-images/private-notes/secret.png')->assertNotFound();
+        $this->get('/admin/stored-images/article-images/..%2Fprivate-notes%2Fsecret.png')->assertNotFound();
+    }
+
+    public function test_a_replaced_service_image_gets_a_new_address(): void
+    {
+        $service = Service::factory()->create(['sample_image' => $this->storeImage('service-samples/one.png')]);
+        $before = $service->sampleImageUrl();
+        $service->update(['sample_image' => $this->storeImage('service-samples/two.png')]);
+
+        $this->assertNotSame($before, $service->sampleImageUrl());
+    }
 }

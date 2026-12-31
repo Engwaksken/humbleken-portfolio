@@ -52,6 +52,7 @@ class ContentController extends Controller
             'brand_name' => Settings::get('brand_name') ?: 'IT Problem Solver',
             'tagline' => Settings::get('tagline') ?: 'Engineering solutions and technical consulting',
             'logo_url' => Settings::publicFileUrl('logo'),
+            'logo_dark_url' => Settings::publicFileUrl('logo_dark'),
             'sticky_logo_url' => Settings::publicFileUrl('sticky_logo'),
             'favicon_url' => Settings::publicFileUrl('favicon'),
             'theme' => ['primary' => Theme::color(), 'secondary' => Theme::secondaryColor()],

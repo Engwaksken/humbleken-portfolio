@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Support\PageContent;
 use App\Support\Settings;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -62,6 +63,20 @@ class PublicMediaController extends Controller
         }
 
         return $this->inlineFile($path);
+    }
+
+    /**
+     * Form previews in the admin panel, including images of drafts. Staff who manage content only.
+     */
+    public function adminPreview(Request $request, string $path): StreamedResponse
+    {
+        abort_unless((bool) $request->user()?->canManageContent(), 403);
+        abort_unless(Storage::disk('public')->exists($path), 404);
+
+        $response = $this->inlineFile($path);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     private function inlineFile(string $path): StreamedResponse

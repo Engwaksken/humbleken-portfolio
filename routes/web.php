@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Support\ImageUpload;
 use App\Http\Controllers\Account\BookingController;
 use App\Http\Controllers\Account\DashboardController;
 use App\Http\Controllers\Account\DeleteAccountController;
@@ -96,3 +97,9 @@ Route::middleware(['auth', 'throttle:20,1'])->prefix('admin/push-subscriptions')
     Route::post('/', [PushSubscriptionController::class, 'store'])->name('store');
     Route::delete('/', [PushSubscriptionController::class, 'destroy'])->name('destroy');
 });
+
+// Previews of saved images in admin forms.
+Route::get('/admin/stored-images/{path}', [PublicMediaController::class, 'adminPreview'])
+    ->where('path', ImageUpload::PATH_PATTERN)
+    ->middleware('auth')
+    ->name('admin.stored-images.show');

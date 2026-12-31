@@ -3,7 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\ArticleCategoryResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\RowActions;
 use App\Models\ArticleCategory;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -63,7 +63,7 @@ class ArticleCategoryResource extends Resource
                 TextColumn::make('sort_order')->sortable(),
             ])
             ->defaultSort('sort_order')
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 EditAction::make(),
                 DeleteAction::make(),
             ]));

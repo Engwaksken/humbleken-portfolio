@@ -502,39 +502,18 @@ html.a11y-reduced-motion *::marker {
     box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--color-brand) 70%, transparent);
 }
 
-/* Services areas: open and close smoothly where the browser supports animating <details>. */
-.service-group {
-    interpolate-size: allow-keywords;
+/*
+ * Branding on dark surfaces: the dark contrast mode swaps in the logo uploaded for dark
+ * backgrounds. Without one, the main logo stays as it is.
+ */
+.logo-dark {
+    display: none;
 }
-.service-group::details-content {
-    block-size: 0;
-    overflow: hidden;
-    transition:
-        block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-        content-visibility 0.35s allow-discrete;
+html.a11y-dark-contrast .logo-dark {
+    display: block;
 }
-.service-group[open]::details-content {
-    block-size: auto;
-}
-.service-group[open] .service-group-body {
-    animation: hero-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.service-group:has(summary:focus-visible) {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
-}
-.service-group > summary:focus-visible {
-    outline: none;
-}
-
-/* The global reduced-motion rules do not reach this pseudo-element. */
-html.a11y-reduced-motion .service-group::details-content {
-    transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-    .service-group::details-content {
-        transition: none;
-    }
+html.a11y-dark-contrast .logo-light:has(~ .logo-dark) {
+    display: none;
 }
 
 /* Background header images ease in with a slow zoom. */

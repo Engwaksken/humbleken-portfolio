@@ -72,4 +72,24 @@ class BrandingLogoTrimTest extends TestCase
         [$width] = getimagesizefromstring(Storage::disk('public')->get($path));
         $this->assertLessThan(340, $width);
     }
+
+    public function test_white_artwork_survives_trimming_for_dark_backgrounds(): void
+    {
+        // White wordmark next to a coloured symbol, on a transparent canvas.
+        $image = imagecreatetruecolor(1000, 500);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefilledrectangle($image, 100, 200, 199, 299, imagecolorallocate($image, 7, 119, 132));
+        imagefilledrectangle($image, 250, 200, 849, 299, imagecolorallocate($image, 255, 255, 255));
+        $path = tempnam(sys_get_temp_dir(), 'logo');
+        imagepng($image, $path);
+
+        [$width, $height] = getimagesizefromstring(ImageCompressor::compress($path, 'image/png', trimMargins: true, trimWhite: false));
+        unlink($path);
+
+        $this->assertGreaterThanOrEqual(750, $width);
+        $this->assertLessThan(820, $width);
+        $this->assertLessThan(170, $height);
+    }
 }

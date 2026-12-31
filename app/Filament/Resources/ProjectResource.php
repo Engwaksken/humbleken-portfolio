@@ -4,18 +4,16 @@ namespace App\Filament\Resources;
 
 use App\Enums\PublicationStatus;
 use App\Filament\Resources\ProjectResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\RowActions;
 use App\Models\Project;
-use App\Support\ImageCompressor;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\DateTimePicker;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
@@ -30,7 +28,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ProjectResource extends Resource
 {
@@ -81,16 +78,9 @@ class ProjectResource extends Resource
                         Tab::make('Samples')
                             ->icon(Heroicon::OutlinedPhoto)
                             ->schema([
-                                FileUpload::make('sample_image')
+                                ImageUpload::make('sample_image', 'project-samples')
                                     ->label('Sample image')
-                                    ->disk('public')
-                                    ->directory('project-samples')
-                                    ->visibility('public')
-                                    ->image()
-                                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                                    ->maxSize(10240)
-                                    ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file))
-                                    ->helperText('Optional. Images are compressed to WebP when GD is available.'),
+                                    ->helperText('Optional. PNG, JPG or WebP up to 10 MB; large images are resized and compressed for you.'),
                                 TextInput::make('sample_video_url')
                                     ->label('Sample video URL')
                                     ->url()
@@ -140,7 +130,7 @@ class ProjectResource extends Resource
             ->filters([
                 SelectFilter::make('status')->options(PublicationStatus::class),
             ])
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 Action::make('viewPublic')
                     ->label('View on site')
                     ->icon(Heroicon::OutlinedArrowTopRightOnSquare)

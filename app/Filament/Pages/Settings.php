@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Support\ImageUpload;
 use App\Support\AiChat;
 use App\Support\AutoReply;
 use App\Support\Currency;
@@ -85,7 +86,7 @@ class Settings extends Page
                                     ->label('Tagline')
                                     ->maxLength(255),
                                 FileUpload::make('logo')
-                                    ->label('Logo')
+                                    ->label('Logo for light backgrounds')
                                     ->helperText('PNG, JPG or WebP, up to 1 MB. Upload a replacement alongside the current logo; the latest upload is saved. Raster images are compressed to WebP, and blank margins around the logo are trimmed automatically. SVG is not accepted.')
                                     ->disk('public')
                                     ->directory('branding')
@@ -96,8 +97,22 @@ class Settings extends Page
                                     ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                                     ->maxSize(1024)
                                     ->fetchFileInformation(false)
-                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => static::getStoredBrandingFile($component, $file, $storedFileNames))
+                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => ImageUpload::storedFile($component, $file, $storedFileNames))
                                     ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, trimMargins: true)),
+                                FileUpload::make('logo_dark')
+                                    ->label('Logo for dark backgrounds')
+                                    ->helperText('Optional. A white or light version of the logo, shown in the admin dark theme, the dark contrast mode and the website footer. A PNG or WebP with a transparent background works best, up to 1 MB. Leave empty if the main logo already reads well on dark.')
+                                    ->disk('public')
+                                    ->directory('branding')
+                                    ->visibility('public')
+                                    ->multiple()
+                                    ->maxFiles(2)
+                                    ->image()
+                                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                                    ->maxSize(1024)
+                                    ->fetchFileInformation(false)
+                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => ImageUpload::storedFile($component, $file, $storedFileNames))
+                                    ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, trimMargins: true, trimWhite: false)),
                                 FileUpload::make('sticky_logo')
                                     ->label('Sticky header logo')
                                     ->helperText('Optional. Shown in the header once visitors scroll and it sticks to the top, e.g. a compact or icon-only logo. Leave empty to keep the main logo. PNG, JPG or WebP, up to 1 MB.')
@@ -110,7 +125,7 @@ class Settings extends Page
                                     ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
                                     ->maxSize(1024)
                                     ->fetchFileInformation(false)
-                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => static::getStoredBrandingFile($component, $file, $storedFileNames))
+                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => ImageUpload::storedFile($component, $file, $storedFileNames))
                                     ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, trimMargins: true)),
                                 FileUpload::make('favicon')
                                     ->label('Favicon')
@@ -123,7 +138,7 @@ class Settings extends Page
                                     ->acceptedFileTypes(['image/png', 'image/x-icon', 'image/vnd.microsoft.icon'])
                                     ->maxSize(256)
                                     ->fetchFileInformation(false)
-                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => static::getStoredBrandingFile($component, $file, $storedFileNames))
+                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => ImageUpload::storedFile($component, $file, $storedFileNames))
                                     ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file)),
                             ]),
                         Tab::make('About you')
@@ -142,20 +157,12 @@ class Settings extends Page
                                     ->helperText('Two or three sentences in your own words, shown in the "About the author" box under each article.')
                                     ->rows(3)
                                     ->maxLength(600),
-                                FileUpload::make('owner_photo')
+                                ImageUpload::make('owner_photo', 'branding', 600)
                                     ->label('Your photo')
-                                    ->helperText('Square photo of you, at least 400 × 400 px. PNG, JPG or WebP, up to 5 MB. Shown next to your name on articles.')
-                                    ->disk('public')
-                                    ->directory('branding')
-                                    ->visibility('public')
+                                    ->helperText('Square photo of you, at least 400 × 400 px. PNG, JPG or WebP, up to 10 MB. Shown next to your name on articles.')
                                     ->multiple()
                                     ->maxFiles(2)
-                                    ->image()
-                                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                                    ->maxSize(5120)
-                                    ->fetchFileInformation(false)
-                                    ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array => static::getStoredBrandingFile($component, $file, $storedFileNames))
-                                    ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, maxDimension: 600)),
+                                    ->fetchFileInformation(false),
                             ]),
                         Tab::make('Appearance')
                             ->icon(Heroicon::OutlinedSwatch)
@@ -923,41 +930,6 @@ class Settings extends Page
             ->components([
                 $this->getFormContentComponent(),
             ]);
-    }
-
-    /** @return array{name: string, size: int, type: string, url: string}|null */
-    private static function getStoredBrandingFile(BaseFileUpload $component, string $file, string|array|null $storedFileNames): ?array
-    {
-        try {
-            $disk = $component->getDisk();
-
-            if (! $disk->exists($file)) {
-                return null;
-            }
-
-            $contents = $disk->get($file);
-            $type = $disk->mimeType($file) ?: 'application/octet-stream';
-            $name = is_array($storedFileNames)
-                ? ($storedFileNames[$file] ?? basename($file))
-                : ($storedFileNames ?: basename($file));
-
-            return [
-                'name' => $name,
-                'size' => strlen($contents),
-                'type' => $type,
-                'url' => 'data:'.$type.';base64,'.base64_encode($contents),
-            ];
-        } catch (Throwable $exception) {
-            report($exception);
-            Notification::make()
-                ->danger()
-                ->title('Could not load saved image')
-                ->body('The saved file is unavailable. Remove it, upload it again, and save settings.')
-                ->persistent()
-                ->send();
-
-            return null;
-        }
     }
 
     protected function getFormContentComponent(): Component

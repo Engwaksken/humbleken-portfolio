@@ -15,11 +15,12 @@ class ImageCompressor
      *
      * Images wider or taller than $maxDimension pixels are scaled down to fit. With $trimMargins,
      * blank (transparent or near-white) margins around the artwork are cropped away first, so a
-     * logo exported on a large canvas still fills the space it is shown in.
+     * logo exported on a large canvas still fills the space it is shown in. Pass $trimWhite = false
+     * for light artwork meant for dark backgrounds, so only transparent margins are removed.
      *
      * @return ?string Compressed image bytes, or null when the source is not a supported image.
      */
-    public static function compress(string $path, string $mimeType, ?int $maxDimension = null, bool $trimMargins = false): ?string
+    public static function compress(string $path, string $mimeType, ?int $maxDimension = null, bool $trimMargins = false, bool $trimWhite = true): ?string
     {
         if (! in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true) || ! extension_loaded('gd')) {
             return null;
@@ -40,7 +41,7 @@ class ImageCompressor
             }
 
             if ($trimMargins) {
-                $image = static::trimMargins($image);
+                $image = static::trimMargins($image, $trimWhite);
             }
 
             $image = static::fit($image, $maxDimension);
@@ -59,9 +60,9 @@ class ImageCompressor
         }
     }
 
-    public static function storeUpload(BaseFileUpload $component, TemporaryUploadedFile $file, ?int $maxDimension = null, bool $trimMargins = false): ?string
+    public static function storeUpload(BaseFileUpload $component, TemporaryUploadedFile $file, ?int $maxDimension = null, bool $trimMargins = false, bool $trimWhite = true): ?string
     {
-        $compressed = static::compress($file->getRealPath(), $file->getMimeType(), $maxDimension, $trimMargins);
+        $compressed = static::compress($file->getRealPath(), $file->getMimeType(), $maxDimension, $trimMargins, $trimWhite);
 
         if ($compressed === null) {
             return $component->saveUploadedFile($file);
@@ -137,7 +138,7 @@ class ImageCompressor
      * Crop away transparent or near-white margins. The bounds are found on a small copy (fast even
      * for large exports) and padded slightly so anti-aliased edges are never clipped.
      */
-    private static function trimMargins(\GdImage $image): \GdImage
+    private static function trimMargins(\GdImage $image, bool $trimWhite = true): \GdImage
     {
         $width = imagesx($image);
         $height = imagesy($image);
@@ -159,7 +160,7 @@ class ImageCompressor
             for ($x = 0; $x < $sampleWidth; $x++) {
                 $rgba = imagecolorat($sample, $x, $y);
                 $alpha = ($rgba >> 24) & 0x7F; // 0 = opaque, 127 = transparent.
-                $ink = $alpha < 110 && ((($rgba >> 16) & 0xFF) < 236 || (($rgba >> 8) & 0xFF) < 236 || ($rgba & 0xFF) < 236);
+                $ink = $alpha < 110 && (! $trimWhite || (($rgba >> 16) & 0xFF) < 236 || (($rgba >> 8) & 0xFF) < 236 || ($rgba & 0xFF) < 236);
 
                 if ($ink) {
                     $left = min($left, $x);

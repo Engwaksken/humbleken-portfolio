@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Storage;
 class Settings
 {
     /** Settings that hold uploaded branding images served from /site-assets/{key}. */
-    public const BRANDING_FILES = ['logo', 'sticky_logo', 'favicon', 'owner_photo'];
+    public const BRANDING_FILES = ['logo', 'logo_dark', 'sticky_logo', 'favicon', 'owner_photo'];
 
     public static function get(string $key, mixed $default = null): mixed
     {
@@ -21,6 +21,7 @@ class Settings
 
     /**
      * Public URL of an uploaded file stored under a setting (logo, sticky logo, favicon), or null if unset or missing.
+     * The version changes with the file, so browsers show a replacement straight away.
      */
     public static function publicFileUrl(string $key): ?string
     {
@@ -30,7 +31,7 @@ class Settings
             return null;
         }
 
-        return route('site-assets.show', ['key' => $key]);
+        return route('site-assets.show', ['key' => $key, 'v' => substr(md5($path), 0, 8)]);
     }
 
     /**

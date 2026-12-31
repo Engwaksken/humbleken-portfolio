@@ -40,7 +40,8 @@ absolute URLs or `null`. Timestamps are ISO 8601 strings.
 {"data": {
   "brand_name": "IT Problem Solver",
   "tagline": "Engineering solutions and technical consulting",
-  "logo_url": "https://example.test/site-assets/logo",
+  "logo_url": "https://example.test/site-assets/logo?v=1a2b3c4d",
+  "logo_dark_url": null,                   // optional light-coloured logo for dark backgrounds
   "sticky_logo_url": null,                 // optional alternative logo for the scrolled/sticky header
   "favicon_url": null,
   "theme": {"primary": "#077784", "secondary": "#14263d"},

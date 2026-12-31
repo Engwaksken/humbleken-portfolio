@@ -4,17 +4,15 @@ namespace App\Filament\Resources;
 
 use App\Enums\HeroImagePosition;
 use App\Filament\Resources\ServiceResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\ImageUpload;
+use App\Filament\Support\RowActions;
 use App\Models\Service;
 use App\Support\Currency;
-use App\Support\ImageCompressor;
 use BackedEnum;
 use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\BaseFileUpload;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -29,7 +27,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ServiceResource extends Resource
 {
@@ -90,16 +87,9 @@ class ServiceResource extends Resource
                         Tab::make('Images & video')
                             ->icon(Heroicon::OutlinedPhoto)
                             ->schema([
-                                FileUpload::make('sample_image')
+                                ImageUpload::make('sample_image', 'service-samples')
                                     ->label('Featured image')
-                                    ->disk('public')
-                                    ->directory('service-samples')
-                                    ->visibility('public')
-                                    ->image()
-                                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                                    ->maxSize(10240)
-                                    ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file))
-                                    ->helperText('Optional. Shown on the service card and the service page. A landscape image around 1600 × 900 px works best. Images are compressed to WebP.'),
+                                    ->helperText('Optional. Shown on the service card and the service page. A landscape image around 1600 × 900 px works best. PNG, JPG or WebP up to 10 MB; large images are resized and compressed for you.'),
                                 Radio::make('image_position')
                                     ->label('On the service page, show the image')
                                     ->options(HeroImagePosition::class)
@@ -136,8 +126,8 @@ class ServiceResource extends Resource
             ->columns([
                 TextColumn::make('name')->searchable()->sortable(),
                 TextColumn::make('category.name')->label('Category')->sortable(),
-                TextColumn::make('delivery_method'),
-                TextColumn::make('estimated_duration'),
+                TextColumn::make('delivery_method')->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('estimated_duration')->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('indicative_price')
                     ->formatStateUsing(fn ($state): ?string => Currency::format($state))
                     ->description(fn (Service $record): ?string => $record->indicative_price !== null && ! $record->show_price ? 'Hidden' : null),
@@ -149,7 +139,7 @@ class ServiceResource extends Resource
                 TextColumn::make('sort_order')->sortable(),
             ])
             ->defaultSort('sort_order')
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 EditAction::make()->modalWidth(Width::ThreeExtraLarge),
                 DeleteAction::make(),
             ]))

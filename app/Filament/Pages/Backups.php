@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Support\IconActions;
+use App\Filament\Support\RowActions;
 use App\Support\Backups as BackupStore;
 use App\Support\Settings as SettingsStore;
 use BackedEnum;
@@ -70,31 +70,33 @@ class Backups extends Page implements HasTable
 
                     Notification::make()->success()->title('Backup created')->send();
                 }),
-            Action::make('backupSettings')
-                ->label('Automatic / remote settings')
-                ->icon(Heroicon::OutlinedCog6Tooth)
-                ->fillForm(fn (): array => [
-                    'schedule_enabled' => (bool) SettingsStore::get('backup_schedule_enabled', false),
-                    'schedule_time' => SettingsStore::get('backup_schedule_time', '02:00'),
-                    'remote_enabled' => (bool) SettingsStore::get('backup_remote_enabled', false),
-                    'remote_disk' => SettingsStore::get('backup_remote_disk', 's3'),
-                ])
-                ->schema([
-                    Toggle::make('schedule_enabled')->label('Create a backup automatically each day'),
-                    TimePicker::make('schedule_time')->label('Daily backup time')->seconds(false)->required(),
-                    Toggle::make('remote_enabled')
-                        ->label('Also store backups remotely')
-                        ->helperText('Remote copies use the configured S3 storage credentials from the server environment.'),
-                    Select::make('remote_disk')->label('Remote storage')->options(['s3' => 'S3-compatible storage'])->required(),
-                ])
-                ->action(function (array $data): void {
-                    SettingsStore::set('backup_schedule_enabled', $data['schedule_enabled']);
-                    SettingsStore::set('backup_schedule_time', $data['schedule_time']);
-                    SettingsStore::set('backup_remote_enabled', $data['remote_enabled']);
-                    SettingsStore::set('backup_remote_disk', $data['remote_disk']);
+            ...RowActions::make([
+                Action::make('backupSettings')
+                    ->label('Automatic / remote settings')
+                    ->icon(Heroicon::OutlinedCog6Tooth)
+                    ->fillForm(fn (): array => [
+                        'schedule_enabled' => (bool) SettingsStore::get('backup_schedule_enabled', false),
+                        'schedule_time' => SettingsStore::get('backup_schedule_time', '02:00'),
+                        'remote_enabled' => (bool) SettingsStore::get('backup_remote_enabled', false),
+                        'remote_disk' => SettingsStore::get('backup_remote_disk', 's3'),
+                    ])
+                    ->schema([
+                        Toggle::make('schedule_enabled')->label('Create a backup automatically each day'),
+                        TimePicker::make('schedule_time')->label('Daily backup time')->seconds(false)->required(),
+                        Toggle::make('remote_enabled')
+                            ->label('Also store backups remotely')
+                            ->helperText('Remote copies use the configured S3 storage credentials from the server environment.'),
+                        Select::make('remote_disk')->label('Remote storage')->options(['s3' => 'S3-compatible storage'])->required(),
+                    ])
+                    ->action(function (array $data): void {
+                        SettingsStore::set('backup_schedule_enabled', $data['schedule_enabled']);
+                        SettingsStore::set('backup_schedule_time', $data['schedule_time']);
+                        SettingsStore::set('backup_remote_enabled', $data['remote_enabled']);
+                        SettingsStore::set('backup_remote_disk', $data['remote_disk']);
 
-                    Notification::make()->success()->title('Backup settings saved')->send();
-                }),
+                        Notification::make()->success()->title('Backup settings saved')->send();
+                    }),
+            ], 'More actions'),
         ];
     }
 
@@ -113,7 +115,7 @@ class Backups extends Page implements HasTable
             ])
             ->emptyStateHeading('No backups yet')
             ->emptyStateDescription('Use "Create backup" to make the first one.')
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 Action::make('download')
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->action(fn (array $record): StreamedResponse => Storage::disk($record['disk'])

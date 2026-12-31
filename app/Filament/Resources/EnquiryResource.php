@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Enums\EnquiryStatus;
 use App\Filament\Resources\EnquiryResource\Pages;
-use App\Filament\Support\IconActions;
+use App\Filament\Support\RowActions;
 use App\Models\Enquiry;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -89,7 +89,7 @@ class EnquiryResource extends Resource
             ->filters([
                 SelectFilter::make('status')->options(EnquiryStatus::class),
             ])
-            ->actions(IconActions::make([
+            ->actions(RowActions::make([
                 ViewAction::make()->modalWidth(Width::ThreeExtraLarge),
                 EditAction::make()
                     ->label('Update status')

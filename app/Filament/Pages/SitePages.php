@@ -2,7 +2,7 @@
 
 namespace App\Filament\Pages;
 
-use App\Support\ImageCompressor;
+use App\Filament\Support\ImageUpload;
 use App\Support\PageContent;
 use App\Support\PrivacyPolicy;
 use App\Support\Settings;
@@ -360,19 +360,12 @@ class SitePages extends Page
 
     private function imageUpload(string $name, string $label): FileUpload
     {
-        return FileUpload::make($name)
+        return ImageUpload::make($name, PageContent::MEDIA_DIRECTORY, self::MAX_IMAGE_DIMENSION)
             ->label($label)
-            ->helperText('PNG, JPG or WebP up to 5 MB. Large images are resized and compressed to WebP.')
-            ->disk('public')
-            ->directory(PageContent::MEDIA_DIRECTORY)
-            ->visibility('public')
-            ->image()
+            ->helperText('PNG, JPG or WebP up to 10 MB. Large images are resized and compressed to WebP.')
             ->imageEditor()
-            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-            ->maxSize(5120)
             ->fetchFileInformation(false)
-            ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file): ?array => static::storedImage($component, $file))
-            ->saveUploadedFileUsing(fn (BaseFileUpload $component, TemporaryUploadedFile $file): ?string => ImageCompressor::storeUpload($component, $file, self::MAX_IMAGE_DIMENSION));
+            ->getUploadedFileUsing(fn (BaseFileUpload $component, string $file): ?array => static::storedImage($component, $file));
     }
 
     private function videoUpload(string $name, string $label): FileUpload

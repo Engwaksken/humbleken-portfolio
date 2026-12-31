@@ -9,6 +9,8 @@ import '../../../core/widgets/markdown_view.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../../core/widgets/tappable_card.dart';
 import '../../contact/presentation/contact_actions.dart';
+import '../../feed/data/feed_models.dart';
+import '../../feed/presentation/feed_actions.dart';
 import '../data/project_models.dart';
 import '../data/projects_repository.dart';
 
@@ -21,7 +23,16 @@ class ProjectDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final project = ref.watch(projectDetailProvider(slug));
     return Scaffold(
-      appBar: brandedAppBar(context),
+      appBar: brandedAppBar(
+        context,
+        actions: [
+          if (project.value case final value?) ...[
+            SaveButton(entry: ProjectEntry(value), color: Colors.white),
+            ShareButton(entry: ProjectEntry(value), color: Colors.white),
+            const SizedBox(width: 4),
+          ],
+        ],
+      ),
       body: switch (project) {
         AsyncValue(:final value?) => _ProjectBody(project: value),
         AsyncValue(:final error?) => ErrorView(

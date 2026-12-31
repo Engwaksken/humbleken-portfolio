@@ -16,6 +16,7 @@ import '../../services/data/service_models.dart';
 import '../../services/presentation/service_card.dart';
 import '../../site/data/site_repository.dart';
 import '../data/home_models.dart';
+import 'start_guide.dart';
 import 'why_icons.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -74,6 +75,7 @@ class HomeSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (page.hero != null) HeroBlock(hero: page.hero!) else const SizedBox(height: 20),
+        if (page.guideHeading != null) ...[StartGuide(heading: page.guideHeading!), const SizedBox(height: 24)],
         padded(const DirectContactCard()),
         if (page.services.isVisible) ...[gap, _ServicesBlock(section: page.services)],
         if (page.why.enabled && page.why.items.isNotEmpty) ...[gap, padded(_WhyBlock(section: page.why))],

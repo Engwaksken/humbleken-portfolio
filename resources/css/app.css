@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fortawesome/fontawesome-free/css/fontawesome.min.css' layer(base);
 @import '@fortawesome/fontawesome-free/css/solid.min.css' layer(base);
+@import '@fortawesome/fontawesome-free/css/regular.min.css' layer(base);
 @import '@fortawesome/fontawesome-free/css/brands.min.css' layer(base);
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -146,6 +147,13 @@
     }
     .card-hover {
         @apply card transition duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_12px_32px_-12px_rgb(20_38_61/0.18)];
+    }
+    /* Save, share and open buttons on feed cards. */
+    .feed-action {
+        @apply inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-muted transition hover:bg-brand-tint hover:text-brand-dark aria-pressed:text-brand;
+    }
+    .feed-action[hidden] {
+        display: none;
     }
     .chip {
         @apply inline-flex items-center rounded-full bg-brand-tint px-3 py-1 text-xs font-medium text-brand-dark;

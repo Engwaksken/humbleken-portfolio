@@ -2,6 +2,7 @@
 abstract final class Routes {
   static const home = '/home';
   static const services = '/services';
+  static const explore = '/explore';
   static const work = '/work';
   static const articles = '/articles';
   static const account = '/account';
@@ -24,6 +25,8 @@ abstract final class Routes {
   static const staffArticles = '/staff/articles';
   static const staffProjects = '/staff/projects';
 
+  /// The feed on one filter: `article`, `project`, `saved` or `all`.
+  static String exploreFor(String filter) => '$explore?show=$filter';
   static String service(String slug) => '$services/${Uri.encodeComponent(slug)}';
   static String project(String slug) => '$work/${Uri.encodeComponent(slug)}';
   static String article(String slug) => '$articles/${Uri.encodeComponent(slug)}';

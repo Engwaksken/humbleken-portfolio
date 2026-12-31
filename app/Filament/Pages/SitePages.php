@@ -218,6 +218,14 @@ class SitePages extends Page
                             TextInput::make('home.card_link_label')->label('Link text')->helperText('Links to the contact page.')->maxLength(60),
                         ]),
                 ]),
+            Section::make('Quick start')
+                ->description('Round shortcuts under the hero that lead visitors to the right page. They follow what the site has switched on.')
+                ->collapsible()
+                ->schema([
+                    Toggle::make('home.guide_enabled')->label('Show this section')->live(),
+                    TextInput::make('home.guide_heading')->label('Heading')->required()->maxLength(255)
+                        ->visible(fn (Get $get): bool => (bool) $get('home.guide_enabled')),
+                ]),
             Section::make('Services')
                 ->description('Featured services, taken from the Services list in the order set there.')
                 ->collapsible()

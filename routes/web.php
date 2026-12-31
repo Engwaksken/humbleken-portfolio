@@ -11,6 +11,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\BookingRequestController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\ExploreController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
 use App\Http\Controllers\ProjectController;
@@ -41,6 +42,8 @@ Route::get('/samples/{type}/{record}', [PublicMediaController::class, 'sample'])
     ->whereIn('type', ['project', 'service'])
     ->whereNumber('record')
     ->name('samples.show');
+
+Route::get('/explore', ExploreController::class)->name('explore');
 
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
 Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');

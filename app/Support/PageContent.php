@@ -92,6 +92,8 @@ class PageContent
                     ['text' => 'Move forward with a practical plan'],
                 ],
                 'card_link_label' => 'Send an enquiry',
+                'guide_enabled' => true,
+                'guide_heading' => 'What do you need help with?',
                 'services_enabled' => true,
                 'services_eyebrow' => 'What I do',
                 'services_heading' => 'Services',
@@ -390,6 +392,8 @@ class PageContent
                     'link_label' => $raw['card_link_label'],
                 ],
             ],
+            // Shortcuts to the right page; the choices follow what the site has switched on.
+            'guide' => ['enabled' => (bool) $raw['guide_enabled'], 'heading' => $raw['guide_heading']],
             'services' => [
                 'enabled' => (bool) $raw['services_enabled'],
                 'eyebrow' => $raw['services_eyebrow'],

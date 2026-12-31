@@ -25,6 +25,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         Route::get('/pages/{key}', [ContentController::class, 'page'])->whereIn('key', PageContent::PAGES)->name('pages.show');
         Route::get('/services', [ContentController::class, 'services'])->name('services.index');
         Route::get('/services/{slug}', [ContentController::class, 'service'])->name('services.show');
+        Route::get('/feed', [ContentController::class, 'feed'])->name('feed');
         Route::get('/projects', [ContentController::class, 'projects'])->name('projects.index');
         Route::get('/projects/{slug}', [ContentController::class, 'project'])->name('projects.show');
         Route::get('/articles', [ContentController::class, 'articles'])->name('articles.index');

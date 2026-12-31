@@ -22,6 +22,7 @@ class SitemapController extends Controller
                 'loc' => route('services.show', ['slug' => $service->slug]),
                 'lastmod' => $service->updated_at,
             ]))
+            ->when($projects->isNotEmpty() || $articles->isNotEmpty(), fn ($urls) => $urls->push(['loc' => route('explore'), 'lastmod' => null]))
             ->when($projects->isNotEmpty(), fn ($urls) => $urls->push(['loc' => route('projects.index'), 'lastmod' => null]))
             ->when($articles->isNotEmpty(), fn ($urls) => $urls->push(['loc' => route('articles.index'), 'lastmod' => null]))
             ->concat($projects->map(fn (Project $project) => [

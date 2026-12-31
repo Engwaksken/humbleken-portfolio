@@ -75,6 +75,7 @@
                     @endif
                 </p>
             </div>
+            <x-save-button :key="'article-'.$article->id" :title="$article->title" class="ml-auto border border-line bg-white" />
         </div>
     </x-page-hero>
 

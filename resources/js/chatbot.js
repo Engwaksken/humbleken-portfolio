@@ -17,6 +17,8 @@ function setUpWidget(widget) {
     const enabled = widget.dataset.enabled === 'true';
     if (!toggle || !panel) return;
 
+    // Whatever opened the chat gets the focus back: the floating button, a tab or a shortcut.
+    let opener = toggle;
     const setOpen = (open, { restoreFocus = true } = {}) => {
         toggle.setAttribute('aria-expanded', String(open));
         panel.hidden = !open;
@@ -26,14 +28,23 @@ function setUpWidget(widget) {
             const input = form?.elements.message;
             (input && !input.disabled ? input : panel.querySelector('[data-chatbot-close]'))?.focus();
         } else if (restoreFocus) {
-            toggle.focus();
+            opener.focus();
         }
     };
 
     const scroller = widget.querySelector('[data-chatbot-scroll]');
     const scrollToEnd = () => scroller && (scroller.scrollTop = scroller.scrollHeight);
 
-    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    toggle.addEventListener('click', () => {
+        opener = toggle;
+        setOpen(panel.hidden);
+    });
+    document.querySelectorAll('[data-chatbot-open]').forEach((button) =>
+        button.addEventListener('click', () => {
+            opener = button;
+            setOpen(true);
+        }),
+    );
     widget.querySelector('[data-chatbot-close]')?.addEventListener('click', () => setOpen(false));
     document.addEventListener('keydown', (event) => {
         if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'KeyC') {

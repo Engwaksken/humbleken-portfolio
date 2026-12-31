@@ -8,6 +8,9 @@ import 'package:humbleken_portfolio/features/articles/data/article_models.dart';
 import 'package:humbleken_portfolio/features/articles/data/articles_repository.dart';
 import 'package:humbleken_portfolio/features/chatbot/data/chat_repository.dart';
 import 'package:humbleken_portfolio/features/chatbot/presentation/chat_screen.dart';
+import 'package:humbleken_portfolio/features/feed/data/feed_models.dart';
+import 'package:humbleken_portfolio/features/feed/data/feed_repository.dart';
+import 'package:humbleken_portfolio/features/feed/presentation/feed_actions.dart';
 import 'package:humbleken_portfolio/features/home/data/home_models.dart';
 import 'package:humbleken_portfolio/features/pages/data/page_models.dart';
 import 'package:humbleken_portfolio/features/pages/data/pages_repository.dart';
@@ -17,6 +20,8 @@ import 'package:humbleken_portfolio/features/services/data/service_models.dart';
 import 'package:humbleken_portfolio/features/services/data/services_repository.dart';
 import 'package:humbleken_portfolio/features/site/data/site_models.dart';
 import 'package:humbleken_portfolio/features/site/data/site_repository.dart';
+
+import 'package:share_plus/share_plus.dart';
 
 import '../fixtures.dart';
 
@@ -103,6 +108,28 @@ class _Articles implements ArticlesRepository {
       }, ArticleSummary.fromJson);
 }
 
+class _Feed implements FeedRepository {
+  @override
+  Future<Paginated<FeedEntry>> list({int page = 1, String? type, String q = '', List<String>? items}) async {
+    final all = [
+      FeedEntry.fromJson({
+        'type': 'article',
+        'item': {'id': 3, 'slug': 'wifi-tips', 'title': 'Office Wi-Fi tips', 'reading_minutes': 4},
+      })!,
+      FeedEntry.fromJson({
+        'type': 'project',
+        'item': {'id': 3, 'slug': 'clinic', 'title': 'Clinic network'},
+      })!,
+    ].where((e) => (type == null || e.key.startsWith(type)) && (items == null || items.contains(e.key))).toList();
+    return Paginated(
+      items: all,
+      meta: PageMeta(currentPage: 1, lastPage: 1, perPage: 10, total: all.length),
+    );
+  }
+}
+
+final shared = <ShareParams>[];
+
 class _Chat implements ChatRepository {
   @override
   Future<String> send(List<ChatMessage> history) async => 'Try restarting the router. (${history.length})';
@@ -119,6 +146,8 @@ Future<void> pumpApp(WidgetTester tester, SiteConfig site) async {
         servicesRepositoryProvider.overrideWithValue(_Services()),
         projectsRepositoryProvider.overrideWithValue(_Projects()),
         articlesRepositoryProvider.overrideWithValue(_Articles()),
+        feedRepositoryProvider.overrideWithValue(_Feed()),
+        shareProvider.overrideWithValue((params) async => shared.add(params)),
         chatRepositoryProvider.overrideWithValue(_Chat()),
       ],
       child: const PortfolioApp(),
@@ -173,11 +202,40 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // Explore: articles and projects together.
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    expect(find.text('Office Wi-Fi tips'), findsOneWidget);
+    expect(find.text('Clinic network'), findsOneWidget);
+
+    // Save one, and find it under Saved.
+    await tester.tap(find.byTooltip('Save').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Saved'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Saved'));
+    await tester.pumpAndSettle();
+    expect(find.text('Office Wi-Fi tips'), findsOneWidget);
+    expect(find.text('Clinic network'), findsNothing);
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+    expect(shared.single.text, 'Office Wi-Fi tips\nhttps://www.humbleken.com/articles/wifi-tips');
+    await tester.tap(find.byTooltip('Remove from saved'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nothing saved yet'), findsOneWidget);
+
+    // The separate lists are in the menu, with Explore still marked as the current tab.
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
     expect(find.text('Project page 1'), findsOneWidget);
     expect(find.text('Project page 2'), findsOneWidget, reason: 'second page loads via the footer');
 
+    expect(tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex, 2);
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Articles'));
     await tester.pumpAndSettle();
     expect(find.text('No articles have been published yet.'), findsOneWidget);
@@ -188,7 +246,7 @@ void main() {
     expect(find.text('Create an account'), findsOneWidget);
 
     // Chatbot tab: a suggestion sends a question and shows the reply.
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Chatbot')));
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Chat')));
     await tester.pumpAndSettle();
     expect(find.text('Hi! How can I help?'), findsOneWidget);
     expect(
@@ -221,16 +279,15 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('hides Work and Articles when the features are off', (tester) async {
+  testWidgets('hides Explore when the features are off', (tester) async {
     await pumpApp(
       tester,
       const SiteConfig(brandName: 'IT Problem Solver', features: SiteFeatures(projects: false, articles: false)),
     );
     final bar = find.byType(NavigationBar);
-    expect(find.descendant(of: bar, matching: find.text('Work')), findsNothing);
-    expect(find.descendant(of: bar, matching: find.text('Articles')), findsNothing);
+    expect(find.descendant(of: bar, matching: find.text('Explore')), findsNothing);
     expect(
-      find.descendant(of: bar, matching: find.text('Chatbot')),
+      find.descendant(of: bar, matching: find.text('Chat')),
       findsNothing,
       reason: 'chatbot off by default',
     );
@@ -245,5 +302,26 @@ void main() {
     expect(find.text('Back at 5pm'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
+  });
+
+  testWidgets('the start guide opens the feed on the chosen kind', (tester) async {
+    await pumpApp(tester, site);
+    await tester.ensureVisible(find.text('See my work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('See my work'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clinic network'), findsOneWidget);
+    expect(find.text('Office Wi-Fi tips'), findsNothing);
+  });
+
+  testWidgets('the Explore feed meets tap target, label and contrast guidelines', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpApp(tester, site);
+    await tester.tap(find.text('Explore'));
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    handle.dispose();
   });
 }

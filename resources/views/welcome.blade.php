@@ -83,6 +83,10 @@
         </div>
     </section>
 
+    @if ($page['guide']['enabled'])
+        <x-start-guide :heading="$page['guide']['heading']" :projects="$hasPublishedProjects" :articles="$hasPublishedArticles" />
+    @endif
+
     {{-- Services --}}
     @if ($servicesSection['enabled'] && $featuredServices->isNotEmpty())
         <section aria-labelledby="home-services" class="section">

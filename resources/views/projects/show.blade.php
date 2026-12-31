@@ -40,6 +40,10 @@
                             </ul>
                         </div>
                     @endif
+                    <div class="flex gap-2">
+                        <x-save-button :key="'project-'.$project->id" :title="$project->title" class="border border-line bg-white" />
+                        <x-share-button :url="route('projects.show', ['project' => $project->slug])" :title="$project->title" class="border border-line bg-white" />
+                    </div>
                     <div class="rounded-2xl bg-secondary p-6 text-white">
                         <p class="font-semibold">Working on something similar?</p>
                         <p class="mt-2 text-sm leading-6 text-white/75">Share what you need and I will suggest a practical approach.</p>

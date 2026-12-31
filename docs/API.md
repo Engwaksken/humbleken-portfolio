@@ -28,6 +28,7 @@ absolute URLs or `null`. Timestamps are ISO 8601 strings.
 | GET | `/pages/{key}` | `key` is `services`, `approach`, `booking` or `contact` |
 | GET | `/services` | All active services and active categories (not paginated) |
 | GET | `/services/{slug}` | One active service |
+| GET | `/feed` | Published articles and projects together, newest first, paginated (10). Filters: `type` (`article` or `project`), `q`, `items` (saved keys, such as `article-3,project-7`) |
 | GET | `/projects` | Published projects, paginated (12 per page) |
 | GET | `/projects/{slug}` | One published project |
 | GET | `/articles` | Published articles, paginated (10). Filters: `q`, `category` (slug), `tag` (slug) |
@@ -70,6 +71,7 @@ absolute URLs or `null`. Timestamps are ISO 8601 strings.
     "image_url": null, "image_alt": "", "video_url": null,
     "card": {"eyebrow": "...", "text": "...", "steps": ["...", "..."], "link_label": "Send an enquiry"}
   },
+  "guide": {"enabled": true, "heading": "What do you need help with?"},
   "services": {"enabled": true, "eyebrow": "What we do", "heading": "Services", "link_label": "All services", "items": [ServiceSummary]},
   "why": {"enabled": true, "eyebrow": "...", "heading": "...", "items": [{"icon": "fa-comments", "heading": "...", "text": "...", "image_url": null}]},
   "projects": {"enabled": true, "eyebrow": "Portfolio", "heading": "Recent work", "link_label": "All projects", "items": [ProjectSummary]},
@@ -113,8 +115,9 @@ and is empty for other pages.
 - Service detail adds `description, delivery_method, estimated_duration, indicative_price, video_embed_url`.
 - `ProjectSummary`: `{id, slug, title, summary, technologies: [string], image_url, published_at}`
 - Project detail adds `body_markdown, body_html, video_embed_url`.
-- `ArticleSummary`: `{id, slug, title, excerpt, category: {name, slug} | null, tags: [{name, slug}], published_at, reading_minutes}`
+- `ArticleSummary`: `{id, slug, title, excerpt, category: {name, slug} | null, tags: [{name, slug}], published_at, reading_minutes, image_url, image_alt}`
 - Article detail adds `body_markdown, body_html`.
+- `GET /feed` → `{"data": [{"type": "article", "key": "article-3", "item": ArticleSummary}, {"type": "project", "key": "project-7", "item": ProjectSummary}], "meta": {...}}`
 - `GET /article-categories` → `{"data": [{name, slug}]}`
 
 ## Public submissions (rate limited: 5/min per IP)

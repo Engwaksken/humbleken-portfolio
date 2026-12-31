@@ -78,7 +78,10 @@
         },
         "audit": {
             "ignore": {
-                "PKSA-fzw3-cjhk-3239": "openspout reader DoS. Filament 5.12 requires openspout ^4.23 and the fix needs PHP 8.4. The app does not read XLSX or ODS files. Remove once Filament supports a fixed version."
+                "PKSA-fzw3-cjhk-3239": "openspout reader DoS. Filament 5.12 requires openspout ^4.23 and the fix needs PHP 8.4. The app does not read XLSX or ODS files. Remove once Filament supports a fixed version.",
+                "PKSA-ksz1-8djv-qfc9": "openspout reader DoS. Filament 5.12 requires openspout ^4.23, and no fixed 4.x release is available yet. The app does not read XLSX or ODS files. Remove once Filament supports a fixed version.",
+                "PKSA-9jxj-4k5r-h64d": "openspout reader DoS. Filament 5.12 requires openspout ^4.23, and no fixed 4.x release is available yet. The app does not read XLSX or ODS files. Remove once Filament supports a fixed version.",
+                "PKSA-q68c-y5mx-rvtm": "openspout reader DoS. Filament 5.12 requires openspout ^4.23, and no fixed 4.x release is available yet. The app does not read XLSX or ODS files. Remove once Filament supports a fixed version."
             }
         }
     },
